@@ -35,16 +35,29 @@ const I = {
   pen: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg>',
   shield: '<svg width="18" height="18" viewBox="0 0 24 24" fill="#5ab0ff"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/></svg>'
 };
-const coq = (sz = 84, mood = '') => `<svg class="coq ${mood}" width="${sz}" height="${sz}" viewBox="0 0 100 100" aria-hidden="true">
-  <path d="M30 22c4-10 10-12 12-6 3-9 10-10 11-3 5-7 12-5 9 4" fill="#e5383b"/>
-  <ellipse cx="50" cy="58" rx="30" ry="32" fill="#2f5be0"/>
-  <path d="M72 50c14-6 22 4 18 16-4-4-8-4-12 0" fill="#e5383b"/><path d="M76 62c12 0 16 10 10 18-2-5-6-7-11-6" fill="#ffffff"/>
-  <ellipse cx="50" cy="66" rx="19" ry="20" fill="#fff"/>
-  <circle cx="40" cy="42" r="7" fill="#fff"/><circle cx="60" cy="42" r="7" fill="#fff"/>
-  <circle cx="41" cy="43" r="3.5" fill="#121a33"/><circle cx="59" cy="43" r="3.5" fill="#121a33"/>
-  <path d="M44 50h12l-6 9z" fill="#f4b400"/><path d="M47 59c0 5 6 5 6 0" fill="#e5383b"/>
-  <path d="M38 89l-3 8M62 89l3 8" stroke="#f4b400" stroke-width="4" stroke-linecap="round"/></svg>`;
-
+const coq = (sz = 84, mood = '') => {
+  const happy = mood.includes('happy'), sad = mood.includes('sad');
+  const eyes = happy
+    ? '<path d="M36 43q5-7 10 0M54 43q5-7 10 0" stroke="#121a33" stroke-width="3.4" fill="none" stroke-linecap="round"/>'
+    : `<circle cx="41" cy="${sad ? 44 : 42}" r="6" fill="#121a33"/><circle cx="59" cy="${sad ? 44 : 42}" r="6" fill="#121a33"/><circle cx="43" cy="${sad ? 42 : 40}" r="2" fill="#fff"/><circle cx="61" cy="${sad ? 42 : 40}" r="2" fill="#fff"/>`
+      + (sad ? '<path d="M33 33l12 3M67 33l-12 3" stroke="#121a33" stroke-width="2.6" stroke-linecap="round"/>' : '');
+  const beak = happy
+    ? '<path d="M43 50h14l-7 5z" fill="#ff9f1c"/><path d="M45 55h10l-5 6z" fill="#e8730c"/>'
+    : sad ? '<path d="M45 52h10l-5 4z" fill="#ff9f1c"/>' : '<path d="M43 50h14l-7 8z" fill="#ff9f1c"/>';
+  const arms = happy
+    ? '<path d="M20 58q-12-14-6-24 6 8 12 18z" fill="#22305a"/><path d="M80 58q12-14 6-24-6 8-12 18z" fill="#22305a"/>'
+    : '<path d="M20 56q-10 10-6 24 6-6 10-14z" fill="#22305a"/><path d="M80 56q10 10 6 24-6-6-10-14z" fill="#22305a"/>';
+  return `<svg class="coq ${mood}" width="${sz}" height="${sz}" viewBox="0 0 100 100" aria-hidden="true">
+  <ellipse cx="38" cy="94" rx="9" ry="4" fill="#ff9f1c"/><ellipse cx="62" cy="94" rx="9" ry="4" fill="#ff9f1c"/>
+  ${arms}
+  <ellipse cx="50" cy="58" rx="31" ry="36" fill="#22305a"/>
+  <path d="M50 30c-14 0-24 8-24 20 0 6 3 10 6 14-2 4-3 8-3 12 0 10 9 15 21 15s21-5 21-15c0-4-1-8-3-12 3-4 6-8 6-14 0-12-10-20-24-20z" fill="#fff"/>
+  <circle cx="33" cy="52" r="4.5" fill="#ff8fa3" opacity=".7"/><circle cx="67" cy="52" r="4.5" fill="#ff8fa3" opacity=".7"/>
+  ${eyes}${beak}
+  <path d="M24 62q26 10 52 0v7q-26 10-52 0z" fill="#e5383b"/><path d="M64 68l6 14-9-2z" fill="#e5383b"/>
+  <ellipse cx="44" cy="22" rx="24" ry="8" fill="#2f5be0" transform="rotate(-10 44 22)"/><rect x="42" y="10" width="4" height="7" rx="2" fill="#2f5be0"/>
+  ${sad ? '<path d="M66 48q3 5 0 7-3-2 0-7z" fill="#5ab0ff"/>' : ''}</svg>`;
+};
 /* ================= datos del curso ================= */
 const LEVELS = {
   A1: { name: 'Principiante', desc: 'Presentarte, describir, la casa, comer, comprar, moverte.', color: '#1f9d55' },
@@ -79,7 +92,7 @@ LS.forEach(l => l.s.forEach(s => { SENTS[s.fr] = { ...s, l: l.idx }; }));
 
 /* ================= estado ================= */
 const def = () => ({ v: 2, name: '', goal: 40, onb: false, done: {}, srs: {}, xp: 0, streak: 0, last: -1, days: {}, best: 0, combo: 0,
-  ach: {}, chest: -1, freeze: 0, mist: {}, exams: {}, timed: 0, typed: 0, set: { free: false, sound: true, rate: 0.9, auto: true } });
+  ach: {}, chest: -1, freeze: 0, mist: {}, exams: {}, timed: 0, typed: 0, stories: {}, set: { free: false, sound: true, rate: 0.9, auto: true } });
 let S = def();
 try {
   const s = JSON.parse(localStorage.getItem(KEY));
@@ -139,6 +152,8 @@ const ACH = [
   ['exB1', 'Diploma B1', 'Aprueba el examen B1', s => !!s.exams.B1],
   ['exB2', 'Diploma B2', 'Aprueba el examen B2', s => !!s.exams.B2],
   ['exC1', 'Diploma C1', 'Aprueba el examen C1', s => !!s.exams.C1],
+  ['h3', 'Lector', 'Lee 3 historias', s => Object.keys(s.stories || {}).length >= 3],
+  ['hall', 'Ratón de biblioteca', 'Lee todas las historias', s => Object.keys(s.stories || {}).length >= (window.STORIES || []).length],
   ['clean', 'Sin errores pendientes', 'Vacía tu cuaderno de errores', s => !!s.cleaned]
 ];
 function checkAch() {
@@ -256,7 +271,7 @@ app.addEventListener('click', e => {
 let ob = 0;
 function onboarding() {
   const steps = [
-    () => `<div class="obw">${coq(140, 'bounce')}<h1>Bonjour !</h1><p>Soy <b>Coco</b>, tu entrenador de francés. Con tu castellano y tu catalán vas a aprender muchísimo más rápido de lo que crees.</p></div><button class="btn" id="ob-n">¡Vamos!</button>`,
+    () => `<div class="obw">${coq(140, 'bounce')}<h1>Bonjour !</h1><p>Soy <b>Pépin</b>, un pingüino parisino y tu entrenador de francés. Con tu castellano y tu catalán vas a aprender muchísimo más rápido de lo que crees.</p></div><button class="btn" id="ob-n">¡Vamos!</button>`,
     () => `<div class="obw">${coq(110)}<h1>¿Cómo te llamas?</h1><p>Así te animo por tu nombre.</p><input class="search" id="ob-name" maxlength="20" placeholder="Tu nombre" value="${esc(S.name)}" autocomplete="given-name"></div><button class="btn" id="ob-n">Continuar</button>`,
     () => `<div class="obw">${coq(100)}<h1>¿Cuánto quieres entrenar al día, ${esc(nm() || 'campeón')}?</h1>
       <div class="opts">${[[25, 'Tranquilo', '≈ 10 min'], [40, 'Normal', '≈ 15 min · recomendado'], [70, 'Intenso', '≈ 25 min'], [110, 'Modo bestia', '≈ 40 min']].map(([g, t, d]) => `<button class="opt ${S.goal === g ? 'sel' : ''}" data-goal="${g}"><b>${t}</b> · ${g} XP <span class="mute small">${d}</span></button>`).join('')}</div></div><button class="btn" id="ob-n">Continuar</button>`,
@@ -368,7 +383,7 @@ function examSheet(k) {
 
 /* ================= generadores de ejercicios ================= */
 function tokens(fr) {
-  const t = fr.replace(/[.,!?;:«»"]/g, ' ').split(/\s+/).filter(Boolean);
+  const t = fr.replace(/[.,!?;:«»"—]/g, ' ').split(/\s+/).filter(Boolean);
   if (t[0] && !PROPER.has(t[0])) t[0] = t[0][0].toLowerCase() + t[0].slice(1);
   return t;
 }
@@ -512,7 +527,7 @@ function shell(body, foot) {
 function feedback(ok, title, text, fr, extra) {
   const f = document.createElement('div');
   f.className = 'fb ' + (ok ? 'ok' : 'bad');
-  f.innerHTML = `<div><h4>${title}</h4>${text ? `<div class="row">${fr ? `<button class="spk" data-say="${esc(fr)}" aria-label="Escuchar">${I.spk}</button>` : ''}<p style="margin:0">${text}</p></div>` : ''}${extra ? `<p class="small" style="margin:8px 0 0">${extra}</p>` : ''}<button class="btn ${ok ? 'green' : 'red'}" id="fb-n" style="margin-top:12px">Continuar</button></div>`;
+  f.innerHTML = `<div><div class="fbh">${coq(58, ok ? 'happy hop' : 'sad')}<h4>${title}</h4></div>${text ? `<div class="row">${fr ? `<button class="spk" data-say="${esc(fr)}" aria-label="Escuchar">${I.spk}</button>` : ''}<p style="margin:0">${text}</p></div>` : ''}${extra ? `<p class="small" style="margin:8px 0 0">${extra}</p>` : ''}<button class="btn ${ok ? 'green' : 'red'}" id="fb-n" style="margin-top:12px">Continuar</button></div>`;
   document.body.appendChild(f);
   const b = f.querySelector('#fb-n');
   b.focus({ preventScroll: true });
@@ -522,7 +537,7 @@ const praises = ['¡Correcto!', '¡Muy bien!', 'Parfait !', 'Excellent !', '¡Ge
 const pickPraise = () => rnd(praises) + (nm() && Math.random() < 0.25 ? ' ' + nm() : '');
 function renderRun() {
   const st = R.steps[R.i];
-  ({ intro: runIntro, card: runCard, word: runWord, match: runMatch, listen: runListen, mem: runMem, quiz: runQuiz, spell: runSpell, type: runType, gap: runGap, ord: runOrd, typeS: runTypeS, recap: runRecap })[st.k](st);
+  ({ intro: runIntro, card: runCard, word: runWord, match: runMatch, listen: runListen, mem: runMem, quiz: runQuiz, spell: runSpell, type: runType, gap: runGap, ord: runOrd, typeS: runTypeS, recap: runRecap, story: runStory, sq: runSq })[st.k](st);
 }
 const kindLbl = (st, t) => `<div class="kind">${st.again ? 'Otra oportunidad · ' : ''}${t}</div>`;
 
@@ -821,6 +836,52 @@ function runRecap(st) {
   document.getElementById('r-n').onclick = next;
 }
 
+
+/* --- historias --- */
+const STORIES = window.STORIES || [];
+const storyOpen = h => S.set.free || h.lv === 'A1' || LS.some(l => l.lv === h.lv && isDone(l));
+function startStory(i) {
+  const h = STORIES[i];
+  const lines = h.lines.map(l => ({ fr: l.fr.replace(/^—\s*/, ''), es: l.es.replace(/^—\s*/, '') }));
+  const steps = [{ k: 'story', h }];
+  h.qs.forEach(q => steps.push({ k: 'sq', q, h }));
+  pick(lines.filter(l => tokens(l.fr).length <= 9 && tokens(l.fr).length >= 3), 2).forEach(s => steps.push({ k: 'ord', s, pool: lines }));
+  pick(lines.filter(l => tokens(l.fr).length <= 8), 1).forEach(s => steps.push({ k: 'typeS', s, listen: tts }));
+  begin('story', steps, { si: i });
+}
+function sayAll(lines) {
+  if (!tts) return;
+  try {
+    speechSynthesis.cancel();
+    lines.forEach(l => { const u = new SpeechSynthesisUtterance(plain(l)); u.lang = 'fr-FR'; if (voice) u.voice = voice; u.rate = S.set.rate; speechSynthesis.speak(u); });
+  } catch (e) {}
+}
+function runStory(st) {
+  const h = st.h;
+  shell(`${kindLbl(st, 'Historia · ' + h.lv)}<h2 style="margin:0 0 4px;font-size:28px">${esc(h.t)}</h2><p class="small mute" style="margin:0 0 10px">Toca una línea para ver la traducción. Luego vienen preguntas.</p>
+    <button class="btn ghost" id="s-all" style="margin-bottom:12px">${I.spk.replace('width="22"', 'width="20" style="display:inline;vertical-align:-4px;margin-right:6px"')}Escuchar la historia</button>
+    <div class="story">${h.lines.map((l, i) => `<div class="sl" data-l="${i}"><button class="spk" data-say="${esc(l.fr.replace(/^—\s*/, ''))}" aria-label="Escuchar">${I.spk}</button><div><div class="fr">${esc(l.fr)}</div><div class="es">${esc(l.es)}</div></div></div>`).join('')}</div>`,
+    `<button class="btn" id="r-n">He terminado de leer</button>`);
+  document.getElementById('s-all').onclick = () => sayAll(h.lines.map(l => l.fr.replace(/^—\s*/, '')));
+  app.querySelectorAll('.sl').forEach(d => d.onclick = e => { if (!e.target.closest('.spk')) d.classList.toggle('show'); });
+  document.getElementById('r-n').onclick = next;
+}
+function runSq(st) {
+  const [q, ok, ...bad] = st.q;
+  const opts = shuffle([ok, ...bad]);
+  shell(`${kindLbl(st, 'Comprensión · ' + st.h.t)}<div class="prompt"><div class="w" style="color:var(--ink);font-size:24px">${esc(q)}</div></div>
+    <div class="opts">${opts.map((o, i) => `<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div>
+    <details class="small mute" style="margin-top:16px"><summary>Volver a leer la historia</summary>${st.h.lines.map(l => `<p style="margin:6px 0">${esc(l.fr)}</p>`).join('')}</details>`);
+  const bs = [...app.querySelectorAll('.opt')];
+  bs.forEach(b => b.onclick = () => {
+    const good = opts[+b.dataset.i] === ok;
+    bs.forEach(x => { x.disabled = true; if (opts[+x.dataset.i] === ok) x.classList.add('ok'); });
+    if (!good) b.classList.add('bad');
+    grade(st, good, b);
+    feedback(good, good ? pickPraise() : 'La respuesta era:', `<b>${esc(ok)}</b>`);
+  });
+}
+
 /* --- contrarreloj --- */
 function runTimed() {
   if (!R) return;
@@ -890,6 +951,10 @@ function finish() {
     if (passed) { S.exams[R.lv] = Math.max(S.exams[R.lv] || 0, pct); bonus = 150; } else bonus = 20;
     ttl = passed ? `¡Diploma ${R.lv} conseguido!` : 'Casi… ¡a la próxima!';
     line = passed ? `Has aprobado el nivel ${R.lv} con un ${pct}%. Eres oficialmente nivel ${R.lv} en esta app.` : `Has sacado un ${pct}%. Necesitas un 80%. Repasa tu cuaderno de errores y vuelve a intentarlo.`;
+  } else if (mode === 'story') {
+    const h = STORIES[R.si]; const first = !S.stories[h.id];
+    S.stories[h.id] = Math.max(S.stories[h.id] || 0, Math.round(acc * 100));
+    bonus = first ? 30 : 10; ttl = '¡Historia completada!'; line = `Has leído «${h.t}» y has respondido ${Math.round(acc * 100)}% bien.`;
   } else if (mode === 'mist') {
     bonus = 15; ttl = '¡Errores corregidos!'; line = `Te quedan ${mistList().length} en el cuaderno. Cada error se borra al acertarlo 2 veces.`;
   } else {
@@ -951,6 +1016,8 @@ function renderReview() {
       <button class="mode" id="md-t"><span style="background:#f4b400">${I.clock}</span><b>Contrarreloj</b><small>60 segundos. Récord: ${S.timed}</small></button>
       <button class="mode" id="md-m" ${mi ? '' : 'disabled'}><span style="background:#e5383b">${I.pen}</span><b>Mis errores</b><small>${mi ? mi + ' por corregir' : '¡Cuaderno vacío!'}</small></button>
     </div>
+    <div class="panel"><h3>Historias</h3><p class="small mute" style="margin:0 0 6px">Lecturas con audio y preguntas de comprensión. Se abren al empezar cada nivel.</p>
+      ${STORIES.map((h, i) => { const o = storyOpen(h), d = S.stories[h.id]; return `<button class="les ${d ? 'done' : ''} ${o ? '' : 'lock'}" data-story="${i}"><span class="n">${d ? I.check : o ? I.book : I.lock}</span><span class="t">${esc(h.t)}<small>${h.lv} · ${h.lines.length} líneas · ${h.qs.length} preguntas${d ? ' · ' + d + '%' : ''}</small></span></button>`; }).join('')}</div>
     ${n ? `<div class="panel"><h3>Tu memoria</h3>${boxes.map((b, i) => `<div style="margin:10px 0"><div class="row" style="justify-content:space-between"><span>${lbl[i]}</span><b>${b}</b></div><div class="goal" style="margin:4px 0 0;height:12px"><i style="width:${n ? b / n * 100 : 0}%;background:${cl[i]}"></i></div></div>`).join('')}
       <p class="small mute" style="margin:8px 0 0">Una palabra queda «dominada» tras acertarla varias veces en días distintos (intervalos de 1, 3, 7, 14, 30… días).</p></div>` : ''}
     ${mi ? `<div class="panel"><h3>Cuaderno de errores</h3>${mistList().slice(0, 8).map(k => k.startsWith('s:') ? `<div class="word"><button class="spk" data-say="${esc(k.slice(2))}">${I.spk}</button><div><div class="fr">${esc(k.slice(2))}</div><div class="es">${esc(SENTS[k.slice(2)].es)}</div></div></div>` : `<div class="word"><button class="spk" data-say="${esc(k)}">${I.spk}</button><div><div class="fr">${esc(k)}</div><div class="es">${esc(WORDS[k].es)}</div></div></div>`).join('')}${mi > 8 ? `<p class="small mute">y ${mi - 8} más…</p>` : ''}</div>` : ''}
@@ -964,6 +1031,7 @@ function renderReview() {
   const b = document.getElementById('rv'); if (b) b.onclick = startReview;
   document.getElementById('md-t').onclick = startTimed;
   document.getElementById('md-m').onclick = startMistakes;
+  app.querySelectorAll('[data-story]').forEach(b => b.onclick = () => { const h = STORIES[+b.dataset.story]; if (storyOpen(h)) startStory(+b.dataset.story); else modal(`<h3>Historia bloqueada</h3><p>Se abre al completar tu primera lección de nivel ${h.lv}.</p><button class="btn" data-close>Vale</button>`); });
 }
 
 /* ================= perfil ================= */
@@ -1037,20 +1105,20 @@ function renderSettings() {
   const sw = (id, on, t, d) => `<div class="setrow"><div><b>${t}</b><div class="small mute">${d}</div></div><button class="switch ${on ? 'on' : ''}" id="${id}" role="switch" aria-checked="${on}" aria-label="${t}"></button></div>`;
   app.innerHTML = `<div class="pagehead"><h1>Ajustes</h1><p>Tu progreso se guarda solo en este móvil.</p></div><main class="content" style="padding-top:0">
     <div class="panel">
-      <div class="setrow"><div><b>Tu nombre</b><div class="small mute">Coco te llama así</div></div><input class="search" id="s-name" style="width:150px;margin:0" maxlength="20" value="${esc(S.name)}"></div>
+      <div class="setrow"><div><b>Tu nombre</b><div class="small mute">Pépin te llama así</div></div><input class="search" id="s-name" style="width:150px;margin:0" maxlength="20" value="${esc(S.name)}"></div>
       <div class="setrow"><div><b>Objetivo diario</b><div class="small mute">${S.goal} XP al día</div></div><div class="row">${[25, 40, 70, 110].map(g => `<button class="chip ${S.goal === g ? 'on' : ''}" data-g="${g}">${g}</button>`).join('')}</div></div>
       ${sw('s-auto', S.set.auto, 'Audio automático', 'Pronuncia cada palabra al aparecer')}
       ${sw('s-sound', S.set.sound, 'Efectos de sonido', 'Sonidos de acierto, combos y recompensas')}
       ${sw('s-free', S.set.free, 'Modo libre', 'Desbloquea todas las lecciones y exámenes')}
       <div class="setrow"><div><b>Velocidad de la voz</b><div class="small mute" id="s-rv">${Math.round(S.set.rate * 100)} %</div></div><input type="range" id="s-rate" min="0.5" max="1.2" step="0.05" value="${S.set.rate}"></div>
-      <div class="setrow"><div><b>Probar voz</b><div class="small mute">${tts ? (voice ? esc(voice.name) : 'Voz francesa del sistema') : 'Este navegador no tiene voz'}</div></div><button class="spk" data-say="Bonjour ! Je m'appelle Coco. Bienvenue en France.">${I.spk}</button></div>
+      <div class="setrow"><div><b>Probar voz</b><div class="small mute">${tts ? (voice ? esc(voice.name) : 'Voz francesa del sistema') : 'Este navegador no tiene voz'}</div></div><button class="spk" data-say="Bonjour ! Je m'appelle Pépin. Bienvenue en France.">${I.spk}</button></div>
     </div>
     <div class="panel"><h3>Copia de seguridad</h3><p class="small mute" style="margin:0 0 10px">Copia este texto y guárdalo en Notas. Para recuperar tu progreso, pégalo aquí y pulsa «Restaurar».</p>
       <textarea id="s-data" spellcheck="false">${esc(JSON.stringify(S))}</textarea>
       <div class="btns" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><button class="btn ghost" id="s-copy">Copiar</button><button class="btn ghost" id="s-load">Restaurar</button></div>
       <button class="btn ghost" id="s-reset" style="margin-top:10px;color:var(--bad)">Borrar todo el progreso</button></div>
     <div class="panel"><h3>Si no oyes la voz en iPhone</h3><p class="small mute" style="margin:0">Quita el modo silencio y sube el volumen. Para una voz mejor: Ajustes › Accesibilidad › Contenido leído › Voces › Francés, y descarga «Thomas» o «Amélie» (mejorada). Funciona sin internet.</p></div>
-    <p class="small mute" style="text-align:center">Français ràpid · ${LS.length} lecciones · ${Object.keys(WORDS).length} palabras · ${Object.keys(SENTS).length} frases</p>
+    <p class="small mute" style="text-align:center">Français ràpid · ${LS.length} lecciones · ${Object.keys(WORDS).length} palabras · ${Object.keys(SENTS).length} frases · ${STORIES.length} historias</p>
   </main>${nav()}`;
   const tog = (id, k) => document.getElementById(id).onclick = () => { S.set[k] = !S.set[k]; save(); renderSettings(); };
   tog('s-auto', 'auto'); tog('s-sound', 'sound'); tog('s-free', 'free');

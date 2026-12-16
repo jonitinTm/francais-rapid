@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Français ràpid</title>
-<meta name="claude:search" content="App para aprender francés de A1 a C1 en 72 lecciones, para hispanohablantes y catalanohablantes, con una mascota gallo que anima. Cada lección explica gramática y vocabulario y propone juegos: memoria, emparejar, ordenar frases, deletrear, completar huecos, escribir con el teclado y dictados. Tiene combos, niveles, logros, cofre diario, contrarreloj, cuaderno de errores, exámenes por nivel y repaso espaciado; funciona sin conexión.">
+<meta name="claude:search" content="App para aprender francés de A1 a C1 en 88 lecciones y 10 historias, para hispanohablantes y catalanohablantes, con un pingüino con boina como mascota. Cada lección explica gramática y vocabulario y propone juegos: memoria, emparejar, ordenar frases, deletrear, completar huecos, escribir con el teclado y dictados. Tiene combos, niveles, logros, cofre diario, contrarreloj, cuaderno de errores, exámenes por nivel y repaso espaciado; funciona sin conexión.">
 <meta name="theme-color" content="#1b3fa8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -281,6 +281,17 @@ s{color:var(--bad)}
 .dots i{width:8px;height:8px;border-radius:4px;background:var(--line)}
 .dots i.on{width:22px;background:var(--blue2)}
 .ob #ob-n{margin-bottom:12px}
+.fbh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.fbh h4{margin:0}
+.coq.hop{animation:hop .5s ease-out}
+@keyframes hop{30%{transform:translateY(-12px) rotate(-6deg)}60%{transform:translateY(0) rotate(4deg)}}
+.coq.sad{animation:sag .6s ease-out}
+@keyframes sag{50%{transform:rotate(-8deg)}}
+.story{display:grid;gap:8px}
+.sl{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer}
+.sl .fr{font-weight:600;line-height:1.4}
+.sl .es{display:none;color:var(--mute);font-size:15px;margin-top:4px}
+.sl.show .es{display:block}
+.sl.show{border-color:var(--blue2)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -288,6 +299,7 @@ s{color:var(--bad)}
 <div id="app"><p style="padding:40px 20px">Cargando…</p></div>
 <script src="data.js"></script>
 <script src="data2.js"></script>
+<script src="data3.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
