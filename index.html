@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Français ràpid</title>
-<meta name="claude:search" content="App para aprender francés de A1 a C1 para hispanohablantes y catalanohablantes: 98 lecciones, 14 historias, 12 conversaciones interactivas, gimnasio de 36 verbos en 6 tiempos, 8 unidades de pronunciación, y minijuegos (ahorcado, ¿le o la?, números al oído). Incluye misiones diarias, croissants, una tienda para vestir al pingüino Pépin, repaso espaciado, exámenes con diploma, tema oscuro y funciona sin internet.">
+<meta name="claude:search" content="App para aprender francés de A1 a C1 para hispanohablantes y catalanohablantes: 108 lecciones, 16 historias, 17 conversaciones interactivas, gimnasio de 36 verbos en 6 tiempos, 8 unidades de pronunciación, y minijuegos (ahorcado, ¿le o la?, números al oído, verdadero o falso), reto del día, tarjetas, dictado, práctica oral con reconocimiento de voz, palabras favoritas, personajes animados (Pépin, Mimi, Gaston y Coco). Incluye misiones diarias, croissants, una tienda para vestir al pingüino Pépin, repaso espaciado, exámenes con diploma, tema oscuro y funciona sin internet.">
 <meta name="theme-color" content="#1b3fa8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -369,6 +369,88 @@ s{color:var(--bad)}
 .lb:active{transform:translateY(4px)}
 .lb.ok{outline:5px solid var(--ok)}.lb.bad{outline:5px solid #000;opacity:.6}
 .numin{display:block;width:100%;font-size:40px;font-weight:800;text-align:center;border:2px solid var(--line);border-radius:18px;padding:14px;margin-top:24px;background:var(--card);color:var(--ink)}
+/* ---------- v5: animaciones de Pépin, personajes y actividades ---------- */
+.coq{transform-origin:50% 92%}
+.coq .eyes,.pal .eyes{transform-box:fill-box;transform-origin:center;animation:blink2 4.6s infinite}
+@keyframes blink2{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+.coq .al,.coq .ar,.pal .al,.pal .ar{transform-box:fill-box}
+.coq .al{transform-origin:100% 0}.coq .ar{transform-origin:0 0}
+.pal .al{transform-origin:100% 100%}.pal .ar{transform-origin:0 100%}
+.coq.idle{animation:breathe 3.4s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.025,.975)}}
+.coq.wave{animation:breathe 3.4s ease-in-out infinite}
+.coq.wave .ar{animation:waveA .45s ease-in-out infinite alternate}
+@keyframes waveA{from{transform:rotate(-12deg)}to{transform:rotate(22deg)}}
+.coq.dance{animation:dance .7s ease-in-out infinite}
+@keyframes dance{0%,100%{transform:rotate(-9deg)}25%{transform:translateY(-7px)}50%{transform:rotate(9deg)}75%{transform:translateY(-7px)}}
+.coq.dance .al{animation:waveA .35s infinite alternate}.coq.dance .ar{animation:waveA .35s infinite alternate-reverse}
+.coq.dance .feet{animation:tap .35s infinite alternate}
+@keyframes tap{to{transform:translateY(-2px)}}
+.coq.cheer{animation:cheer 1.1s ease-out}
+@keyframes cheer{0%{transform:none}25%{transform:translateY(-22px) scale(1.06)}55%{transform:translateY(-22px) rotate(360deg) scale(1.06)}80%{transform:translateY(0) rotate(360deg)}100%{transform:rotate(360deg)}}
+.coq.spin{animation:spinY .9s ease-in-out}
+@keyframes spinY{50%{transform:scaleX(-1) translateY(-10px)}}
+.coq.wow{animation:wowA .5s ease-out}
+@keyframes wowA{30%{transform:scale(1.15) translateY(-6px)}}
+.coq.think{animation:tilt 2.6s ease-in-out infinite}
+@keyframes tilt{50%{transform:rotate(-6deg)}}
+.coq .thk{animation:float 2s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-3px)}}
+.coq.sleep{animation:breathe 2.8s ease-in-out infinite}
+.coq .zz text{animation:zz 2.6s infinite;opacity:0}
+.coq .zz text:nth-child(2){animation-delay:.6s}.coq .zz text:nth-child(3){animation-delay:1.2s}
+@keyframes zz{0%{opacity:0;transform:translate(0,4px)}30%{opacity:1}100%{opacity:0;transform:translate(6px,-8px)}}
+.coq .spk2{animation:twinkle .8s infinite alternate}
+@keyframes twinkle{from{opacity:.2}to{opacity:1}}
+.coq .tear{animation:tearA 1.6s ease-in infinite}
+@keyframes tearA{0%{transform:none;opacity:1}100%{transform:translateY(14px);opacity:0}}
+.coach .coq,.tapme .coq,.tapme .pal,.vpal .pal{cursor:pointer}
+.pal{flex:none;overflow:visible;transform-origin:50% 95%}
+.pal.talk{animation:breathe 3s ease-in-out infinite}
+.pal.happy,.pal.cheer{animation:hop .6s ease-out}
+.pal.sad{animation:sag .6s ease-out}
+.pal.mimi .ears{transform-box:fill-box;transform-origin:50% 100%;animation:ear 5s infinite}
+@keyframes ear{0%,88%,100%{transform:none}91%{transform:rotate(-4deg)}94%{transform:rotate(3deg)}}
+.pal.gaston .stalk{transform-box:fill-box;transform-origin:50% 100%;animation:wig 2.4s ease-in-out infinite}
+.pal.gaston .s2{animation-delay:-1.2s}
+@keyframes wig{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+.pal.coco.lift .al{animation:flex .6s ease-in-out infinite alternate}.pal.coco.lift .ar{animation:flex2 .6s ease-in-out infinite alternate}
+@keyframes flex{to{transform:rotate(-25deg)}}@keyframes flex2{to{transform:rotate(25deg)}}
+.pal.coco.lift{animation:breathe 1.2s infinite}
+.visit{display:flex;gap:12px;align-items:flex-start;border:2px dashed var(--line)}
+.vpal{flex:none}
+.coachrow{display:flex;gap:10px;align-items:flex-end;margin:6px 0 10px}
+.say2{background:var(--card);border:1px solid var(--line);border-radius:18px 18px 18px 4px;padding:12px 14px;font-weight:600;flex:1;box-shadow:var(--shadow)}
+.friends{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center}
+.friends>div{display:flex;flex-direction:column;align-items:center}.friends small{color:var(--mute);font-size:11px;line-height:1.2}
+.msg .av.pav{background:none;width:40px;height:40px;display:block}
+.quick.daily{background:linear-gradient(135deg,#7a3fd1,#2f5be0);box-shadow:0 4px 0 #3a2390;margin-top:10px}
+.fcard{position:relative;height:330px;margin:16px 0;perspective:1200px;cursor:pointer}
+.ff{position:absolute;inset:0;background:var(--card);border:2px solid var(--line);border-radius:24px;box-shadow:0 8px 0 var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .45s cubic-bezier(.4,.2,.2,1)}
+.ff .spk{margin-top:14px}
+.ff.back{transform:rotateY(180deg)}
+.fcard.flip2 .front{transform:rotateY(-180deg)}.fcard.flip2 .back{transform:rotateY(0)}
+.fw{font-size:32px;font-weight:800;color:var(--blue2);line-height:1.15}
+.btns.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fav{font-size:22px;color:var(--line);width:40px;height:40px;flex:none;transition:transform .15s}
+.fav.on{color:var(--gold);transform:scale(1.15)}
+.ff .fav{position:absolute;top:10px;right:10px}
+.speakb{text-align:center}.speakb .row{justify-content:center}
+.sfr{font-size:24px;font-weight:800;margin:10px 0 4px;line-height:1.3}
+.sfr .hit{color:var(--ok)}.sfr .miss{color:var(--bad);text-decoration:underline wavy}
+.mic{display:block;margin:18px auto 6px;width:96px;height:96px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;box-shadow:0 6px 0 #a51f22}
+.mic.on{animation:pulse 1s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #e5383b88}100%{box-shadow:0 0 0 24px #e5383b00}}
+.vfq{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:20px;text-align:center;margin:10px 0 0;box-shadow:var(--shadow)}
+.vfeq{font-size:22px;color:var(--mute)}.vfes{font-size:22px;font-weight:700}
+.lb.vft{background:var(--ok);box-shadow:0 6px 0 #136b39}.lb.vff{background:var(--red);box-shadow:0 6px 0 #a51f22}
+.chart{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;height:140px;align-items:end;padding-top:16px}
+.cb{display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end}
+.cb i{width:70%;border-radius:8px 8px 4px 4px;display:block;transition:height .5s}
+.cb small{color:var(--mute);margin-top:4px}.cv{font-size:11px;color:var(--mute)}
+.cgoal{position:absolute;left:0;right:0;border-top:2px dashed var(--ok);opacity:.5;margin-bottom:22px}
+.toast{pointer-events:none}
+@media (prefers-reduced-motion:reduce){.coq,.coq *,.pal,.pal *{animation:none!important}}
 </style>
 </head>
 <body>
@@ -378,6 +460,7 @@ s{color:var(--bad)}
 <script src="data3.js"></script>
 <script src="data4.js"></script>
 <script src="data5.js"></script>
+<script src="data6.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

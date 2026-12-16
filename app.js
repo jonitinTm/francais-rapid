@@ -37,26 +37,33 @@ const I = {
 };
 const coq = (sz = 84, mood = '', lk) => {
   const O = outfit(lk || lookOf());
-  const happy = mood.includes('happy'), sad = mood.includes('sad');
-  const eyes = happy
-    ? '<path d="M36 43q5-7 10 0M54 43q5-7 10 0" stroke="#121a33" stroke-width="3.4" fill="none" stroke-linecap="round"/>'
-    : `<circle cx="41" cy="${sad ? 44 : 42}" r="6" fill="#121a33"/><circle cx="59" cy="${sad ? 44 : 42}" r="6" fill="#121a33"/><circle cx="43" cy="${sad ? 42 : 40}" r="2" fill="#fff"/><circle cx="61" cy="${sad ? 42 : 40}" r="2" fill="#fff"/>`
+  const m = mood || 'idle';
+  const happy = /happy|cheer|dance/.test(m), sad = m.includes('sad'), sleep = m.includes('sleep'), wow = m.includes('wow'), think = m.includes('think');
+  const dx = think ? 2 : 0, dy = think ? -3 : sad ? 2 : 0;
+  const eyes = sleep ? '<path d="M35 44q6 4 12 0M53 44q6 4 12 0" stroke="#121a33" stroke-width="3" fill="none" stroke-linecap="round"/>'
+    : happy ? '<path d="M36 43q5-7 10 0M54 43q5-7 10 0" stroke="#121a33" stroke-width="3.4" fill="none" stroke-linecap="round"/>'
+    : wow ? '<circle cx="41" cy="41" r="8" fill="#fff" stroke="#121a33" stroke-width="2"/><circle cx="59" cy="41" r="8" fill="#fff" stroke="#121a33" stroke-width="2"/><circle cx="41" cy="41" r="4.5" fill="#121a33"/><circle cx="59" cy="41" r="4.5" fill="#121a33"/>'
+    : `<g class="eyes"><circle cx="${41 + dx}" cy="${42 + dy}" r="6" fill="#121a33"/><circle cx="${59 + dx}" cy="${42 + dy}" r="6" fill="#121a33"/><circle cx="${43 + dx}" cy="${40 + dy}" r="2" fill="#fff"/><circle cx="${61 + dx}" cy="${40 + dy}" r="2" fill="#fff"/></g>`
       + (sad ? '<path d="M33 33l12 3M67 33l-12 3" stroke="#121a33" stroke-width="2.6" stroke-linecap="round"/>' : '');
-  const beak = happy
-    ? '<path d="M43 50h14l-7 5z" fill="#ff9f1c"/><path d="M45 55h10l-5 6z" fill="#e8730c"/>'
-    : sad ? '<path d="M45 52h10l-5 4z" fill="#ff9f1c"/>' : '<path d="M43 50h14l-7 8z" fill="#ff9f1c"/>';
-  const arms = happy
-    ? '<path d="M20 58q-12-14-6-24 6 8 12 18z" fill="#22305a"/><path d="M80 58q12-14 6-24-6 8-12 18z" fill="#22305a"/>'
-    : '<path d="M20 56q-10 10-6 24 6-6 10-14z" fill="#22305a"/><path d="M80 56q10 10 6 24-6-6-10-14z" fill="#22305a"/>';
-  return `<svg class="coq ${mood}" width="${sz}" height="${sz}" viewBox="0 0 100 100" aria-hidden="true">
-  <ellipse cx="38" cy="94" rx="9" ry="4" fill="#ff9f1c"/><ellipse cx="62" cy="94" rx="9" ry="4" fill="#ff9f1c"/>
+  const beak = happy ? '<path d="M43 50h14l-7 5z" fill="#ff9f1c"/><path d="M45 55h10l-5 6z" fill="#e8730c"/>'
+    : wow ? '<ellipse cx="50" cy="55" rx="5" ry="6" fill="#e8730c"/><ellipse cx="50" cy="56" rx="2.6" ry="3.4" fill="#7a2e00"/>'
+    : sad || sleep ? '<path d="M45 52h10l-5 4z" fill="#ff9f1c"/>' : '<path d="M43 50h14l-7 8z" fill="#ff9f1c"/>';
+  const up = 'M20 58q-12-14-6-24 6 8 12 18z', down = 'M20 56q-10 10-6 24 6-6 10-14z';
+  const upR = 'M80 58q12-14 6-24-6 8-12 18z', downR = 'M80 56q10 10 6 24-6-6-10-14z';
+  const lUp = happy || wow, rUp = happy || wow || /wave|think/.test(m);
+  const arms = `<g class="al"><path d="${lUp ? up : down}" fill="#22305a"/></g><g class="ar"><path d="${rUp ? upR : downR}" fill="#22305a"/></g>`;
+  const extra = (sleep ? '<g class="zz" fill="#5ab0ff" font-weight="900" font-family="system-ui"><text x="72" y="26" font-size="12">z</text><text x="80" y="16" font-size="15">z</text><text x="88" y="6" font-size="18">Z</text></g>' : '')
+    + (think ? '<g class="thk"><circle cx="80" cy="20" r="9" fill="#fff" stroke="#dfe4f0"/><text x="76" y="25" font-size="14" font-weight="900" fill="#2f5be0" font-family="system-ui">?</text><circle cx="72" cy="31" r="2.5" fill="#fff" stroke="#dfe4f0"/></g>' : '')
+    + (/cheer|dance/.test(m) ? '<g class="spk2" fill="#f4b400"><path d="M8 20l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M90 40l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z"/></g>' : '')
+    + (sad ? '<path d="M66 48q3 5 0 7-3-2 0-7z" fill="#5ab0ff" class="tear"/>' : '');
+  return `<svg class="coq ${m}" width="${sz}" height="${sz}" viewBox="0 0 100 100" aria-hidden="true">
+  <g class="feet"><ellipse cx="38" cy="94" rx="9" ry="4" fill="#ff9f1c"/><ellipse cx="62" cy="94" rx="9" ry="4" fill="#ff9f1c"/></g>
   ${arms}
   <ellipse cx="50" cy="58" rx="31" ry="36" fill="#22305a"/>
   <path d="M50 30c-14 0-24 8-24 20 0 6 3 10 6 14-2 4-3 8-3 12 0 10 9 15 21 15s21-5 21-15c0-4-1-8-3-12 3-4 6-8 6-14 0-12-10-20-24-20z" fill="#fff"/>
   <circle cx="33" cy="52" r="4.5" fill="#ff8fa3" opacity=".7"/><circle cx="67" cy="52" r="4.5" fill="#ff8fa3" opacity=".7"/>
   ${eyes}${beak}
-  ${O.under}${O.over}
-  ${sad ? '<path d="M66 48q3 5 0 7-3-2 0-7z" fill="#5ab0ff"/>' : ''}</svg>`;
+  ${O.under}${O.over}${extra}</svg>`;
 };
 /* ================= datos del curso ================= */
 const LEVELS = {
@@ -92,7 +99,7 @@ LS.forEach(l => l.s.forEach(s => { SENTS[s.fr] = { ...s, l: l.idx }; }));
 
 /* ================= estado ================= */
 const def = () => ({ v: 2, name: '', goal: 40, onb: false, done: {}, srs: {}, xp: 0, streak: 0, last: -1, days: {}, best: 0, combo: 0,
-  ach: {}, chest: -1, freeze: 0, mist: {}, exams: {}, timed: 0, typed: 0, stories: {}, cr: 0, own: [], look: {}, q: null, qdone: 0, vt: ['pr'], vg: 0, phon: {}, convs: {}, games: 0, nums: {},
+  ach: {}, chest: -1, freeze: 0, mist: {}, exams: {}, timed: 0, typed: 0, stories: {}, cr: 0, own: [], look: {}, fav: {}, daily: null, cards: 0, spoken: 0, vf: 0, cdir: 0, q: null, qdone: 0, vt: ['pr'], vg: 0, phon: {}, convs: {}, games: 0, nums: {},
   set: { free: false, sound: true, rate: 0.9, auto: true, theme: 'auto', big: false } });
 let S = def();
 try {
@@ -169,7 +176,13 @@ const ACH = [
   ['shop1', 'Coquet', 'Compra algo en la tienda de Pépin', s => (s.own || []).length >= 1],
   ['shop5', 'Fashion week', 'Compra 5 cosas en la tienda', s => (s.own || []).length >= 5],
   ['q10', 'Misionero', 'Cumple 10 misiones diarias', s => s.qdone >= 10],
-  ['q50', 'Agente secreto', 'Cumple 50 misiones diarias', s => s.qdone >= 50]
+  ['q50', 'Agente secreto', 'Cumple 50 misiones diarias', s => s.qdone >= 50],
+  ['d1', 'Retador', 'Completa un reto del día', s => (s.dailyN || 0) >= 1],
+  ['d7', 'Siete retos', 'Completa 7 retos del día', s => (s.dailyN || 0) >= 7],
+  ['card100', 'Barajador', 'Repasa 100 tarjetas', s => (s.cards || 0) >= 100],
+  ['speak20', 'Pico de oro', '20 frases dichas en voz alta', s => (s.spoken || 0) >= 20],
+  ['vf25', 'Detector de mentiras', '25 aciertos en Verdadero o falso', s => (s.vf || 0) >= 25],
+  ['fav10', 'Coleccionista', 'Marca 10 palabras favoritas', s => Object.keys(s.fav || {}).length >= 10]
 ];
 function checkAch() {
   const got = [];
@@ -287,7 +300,7 @@ app.addEventListener('click', e => {
 let ob = 0;
 function onboarding() {
   const steps = [
-    () => `<div class="obw">${coq(140, 'bounce')}<h1>Bonjour !</h1><p>Soy <b>Pépin</b>, un pingüino parisino y tu entrenador de francés. Con tu castellano y tu catalán vas a aprender muchísimo más rápido de lo que crees.</p></div><button class="btn" id="ob-n">¡Vamos!</button>`,
+    () => `<div class="obw tapme">${coq(140, 'wave')}<h1>Bonjour !</h1><p>Soy <b>Pépin</b>, un pingüino parisino y tu entrenador de francés. Con tu castellano y tu catalán vas a aprender muchísimo más rápido de lo que crees.</p></div><button class="btn" id="ob-n">¡Vamos!</button>`,
     () => `<div class="obw">${coq(110)}<h1>¿Cómo te llamas?</h1><p>Así te animo por tu nombre.</p><input class="search" id="ob-name" maxlength="20" placeholder="Tu nombre" value="${esc(S.name)}" autocomplete="given-name"></div><button class="btn" id="ob-n">Continuar</button>`,
     () => `<div class="obw">${coq(100)}<h1>¿Cuánto quieres entrenar al día, ${esc(nm() || 'campeón')}?</h1>
       <div class="opts">${[[25, 'Tranquilo', '≈ 10 min'], [40, 'Normal', '≈ 15 min · recomendado'], [70, 'Intenso', '≈ 25 min'], [110, 'Modo bestia', '≈ 40 min']].map(([g, t, d]) => `<button class="opt ${S.goal === g ? 'sel' : ''}" data-goal="${g}"><b>${t}</b> · ${g} XP <span class="mute small">${d}</span></button>`).join('')}</div></div><button class="btn" id="ob-n">Continuar</button>`,
@@ -329,6 +342,13 @@ function coachLine() {
   if (st >= 2) return rnd([`¡${st} días seguidos${n ? ', ' + n : ''}! No rompas la racha hoy.`, `${hi} ! Racha de ${st} días. Tu cerebro ya espera su dosis de francés.`]);
   return rnd([`${hi}${n ? ' ' + n : ''} ! Una lección al día y en unos meses estarás hablando francés.`, `${hi} ! ¿Sabías que «fenêtre» viene del mismo latín que «finestra»? Tu catalán te ayuda.`, `Allez${n ? ' ' + n : ''} ! Hoy toca aprender algo nuevo.`]);
 }
+function homeMood() {
+  const done = (S.days[today()] || 0) >= S.goal, h = new Date().getHours();
+  if (done && (h >= 22 || h < 6)) return 'sleep';
+  if (done) return 'dance';
+  if (S.last < today() - 1 && Object.keys(S.done).length) return 'sad';
+  return rnd(['wave', 'bounce', 'think']);
+}
 function renderHome() {
   const nl = nextLesson(), due = dueList().length, xpT = S.days[today()] || 0, L = lvlInfo(S.xp);
   let card;
@@ -360,16 +380,17 @@ function renderHome() {
     lv += `</section>`;
   });
   app.innerHTML = `<header class="hero"><div class="top"><div class="stats"><span class="stat">${I.fire}${streakNow()}${S.freeze ? `<span class="frz">${I.shield}${S.freeze}</span>` : ''}</span><span class="stat">${I.xp}${S.xp}</span><button class="stat crstat" id="h-cr">${CRO}${S.cr || 0}</button><span class="stat lvpill">Nv ${L.lv}</span></div><button class="gear" data-tab="settings" aria-label="Ajustes">${I.gear}</button></div>
-    <div class="coach">${coq(78, 'bounce')}<div class="say">${esc(coachLine())}</div></div>${card}</header>
+    <div class="coach">${coq(78, homeMood())}<div class="say">${esc(coachLine())}</div></div>${card}</header>
     <main class="content">
     <button class="quick" id="h-quick"><span>${IC.zap}</span><div><b>Tengo 3 minutos</b><small>Una ronda rápida de repaso para cualquier rato libre</small></div></button>
-    ${wodCard()}${questPanel()}
+    ${dailyCard()}${visitCard()}${wodCard()}${questPanel()}
     <div class="hub" style="margin-bottom:6px">
       ${hubTile('hh-conv', '#1f9d55', IC.chat, 'Conversar', 'Elige qué responder')}
       ${hubTile('hh-verbs', '#7a3fd1', IC.verb, 'Verbos', 'Gimnasio de conjugación')}
     </div>
     ${lv}</main>${nav()}`;
   document.getElementById('h-quick').onclick = startQuick;
+  document.getElementById('h-daily').onclick = startDaily;
   document.getElementById('h-cr').onclick = () => page('shop', 'home');
   document.getElementById('hh-conv').onclick = () => page('convs', 'home');
   document.getElementById('hh-verbs').onclick = () => page('verbs', 'home');
@@ -530,7 +551,7 @@ function grade(st, ok, el) {
     floatXP(g, r ? r.left + r.width / 2 : null, r ? r.top : null);
     if (R.combo % 5 === 0) {
       comboSnd(R.combo);
-      toast(`<div class="row">${coq(44, 'bounce')}<div><b>¡Combo x${R.combo}!</b><br>${esc(rnd(['Estás on fire', 'Imparable', 'Incroyable !', 'Qué cabeza', 'Sigue así', 'C\'est magnifique !']))}${nm() ? ', ' + esc(nm()) : ''}. XP x${mult}</div></div>`, 'combo');
+      toast(`<div class="row">${coq(44, R.combo >= 10 ? 'dance' : 'wow')}<div><b>¡Combo x${R.combo}!</b><br>${esc(rnd(['Estás on fire', 'Imparable', 'Incroyable !', 'Qué cabeza', 'Sigue así', 'C\'est magnifique !']))}${nm() ? ', ' + esc(nm()) : ''}. XP x${mult}</div></div>`, 'combo');
     } else beep(true);
   } else { R.combo = 0; beep(false); }
   updCombo();
@@ -544,7 +565,7 @@ function updCombo() {
   c.classList.remove('pop'); void c.offsetWidth; if (R.combo >= 2) c.classList.add('pop');
 }
 function quit() {
-  modal(`${coq(70)}<h3>¿Ya te vas${nm() ? ', ' + esc(nm()) : ''}?</h3><p>Perderás el progreso de esta sesión${R && R.xp ? ` (${R.xp} XP)` : ''}.</p><button class="btn" data-close>Seguir aprendiendo</button><button class="btn ghost" id="m-q" style="color:var(--bad)">Salir</button>`,
+  modal(`${coq(70, 'sad')}<h3>¿Ya te vas${nm() ? ', ' + esc(nm()) : ''}?</h3><p>Perderás el progreso de esta sesión${R && R.xp ? ` (${R.xp} XP)` : ''}.</p><button class="btn" data-close>Seguir aprendiendo</button><button class="btn ghost" id="m-q" style="color:var(--bad)">Salir</button>`,
     { '#m-q': () => { R = null; render(); } });
 }
 function shell(body, foot) {
@@ -567,14 +588,14 @@ const praises = ['¡Correcto!', '¡Muy bien!', 'Parfait !', 'Excellent !', '¡Ge
 const pickPraise = () => rnd(praises) + (nm() && Math.random() < 0.25 ? ' ' + nm() : '');
 function renderRun() {
   const st = R.steps[R.i];
-  ({ intro: runIntro, card: runCard, word: runWord, match: runMatch, listen: runListen, mem: runMem, quiz: runQuiz, spell: runSpell, type: runType, gap: runGap, ord: runOrd, typeS: runTypeS, recap: runRecap, story: runStory, sq: runSq, vq: runVq, vt: runVt, pair: runPair, pairlist: runPairList, conv: runConv })[st.k](st);
+  ({ intro: runIntro, card: runCard, word: runWord, match: runMatch, listen: runListen, mem: runMem, quiz: runQuiz, spell: runSpell, type: runType, gap: runGap, ord: runOrd, typeS: runTypeS, recap: runRecap, story: runStory, sq: runSq, vq: runVq, vt: runVt, pair: runPair, pairlist: runPairList, conv: runConv, dintro: runDIntro, speak: runSpeak })[st.k](st);
 }
 const kindLbl = (st, t) => `<div class="kind">${st.again ? 'Otra oportunidad · ' : ''}${t}</div>`;
 
 /* --- intro --- */
 function runIntro(st) {
   const L = st.L;
-  shell(`<div class="intro">${coq(120, 'bounce')}<span class="lvtag" style="background:${LEVELS[L.lv].color}">${L.lv} · Lección ${L.idx + 1}</span><h2>${esc(L.t)}</h2>
+  shell(`<div class="intro tapme">${coq(120, 'wave')}<span class="lvtag" style="background:${LEVELS[L.lv].color}">${L.lv} · Lección ${L.idx + 1}</span><h2>${esc(L.t)}</h2>
     <p class="mute">${nm() ? esc(nm()) + ', hoy' : 'Hoy'} vas a aprender:</p>
     <ul class="goals">${L.cards.map(c => `<li>${I.check}<span>${md(c.h)}</span></li>`).join('')}<li>${I.check}<span>${L.v.length} palabras nuevas y ${L.s.length} frases</span></li></ul>
     <p class="small mute">Cada 5 aciertos seguidos multiplicas tus XP.</p></div>`, `<button class="btn" id="r-n">¡Allons-y!</button>`);
@@ -1000,6 +1021,18 @@ function finish() {
     S.convs[c.id] = Math.max(S.convs[c.id] || 0, Math.round(acc * 100)); quest('conv');
     bonus = first ? 30 : 10; ttl = '¡Conversación superada!';
     line = `Has hablado con ${c.who} y has acertado a la primera el ${Math.round(acc * 100)}% de tus respuestas.`;
+  } else if (mode === 'daily') {
+    const sc = Math.round(acc * 10), first = !(S.daily && S.daily.d === today());
+    S.daily = { d: today(), p: Math.max(sc, first ? 0 : S.daily.p) }; S.dailyN = (S.dailyN || 0) + (first ? 1 : 0);
+    if (first) { cro = sc >= 8 ? 30 : 15; addCro(cro, true); }
+    bonus = 20; quest('review'); ttl = sc >= 8 ? '¡Reto superado!' : 'Reto completado';
+    line = `Has sacado ${sc}/10.${first ? '' : ' (Los croissants del reto solo se dan una vez al día.)'} Mañana habrá un reto nuevo.`;
+  } else if (mode === 'dict') {
+    bonus = 15; quest('type'); ttl = '¡Dictado terminado!'; line = 'Escribir lo que oyes entrena a la vez el oído y la ortografía.';
+  } else if (mode === 'speak') {
+    bonus = 15; ttl = '¡Has hablado francés!'; line = 'Hablar en voz alta cada día es lo que más mejora el acento. ¡Repítelo mañana!';
+  } else if (mode === 'fav') {
+    bonus = 12; quest('review'); ttl = '¡Favoritas repasadas!'; line = 'Quita la estrella a las que ya domines para centrarte en las difíciles.';
   } else if (mode === 'quick') {
     quest('review'); bonus = 8; ttl = '¡3 minutos bien aprovechados!'; line = 'Los ratos cortos y frecuentes son los que más fijan la memoria.';
   } else if (mode === 'mist') {
@@ -1015,8 +1048,8 @@ function finish() {
   const got = checkAch();
   const chestReady = (S.days[today()] || 0) >= S.goal && S.chest !== today();
   R = null;
-  app.innerHTML = `<div class="run"><div class="res">
-    ${coq(110, 'bounce')}
+  app.innerHTML = `<div class="run"><div class="res tapme">
+    ${coq(110, stars === 3 ? 'cheer' : stars === 2 ? 'dance' : 'happy')}
     <div class="bigstars">${[1, 2, 3].map(i => `<span class="${i <= stars ? '' : 'off'}">${I.bigstar}</span>`).join('')}</div>
     <h2>${ttl}</h2><p class="mute">${esc(line)}</p>
     <div class="kpis"><div class="kpi"><b>+${xp}</b><span class="small mute">XP</span></div><div class="kpi"><b>${Math.round(acc * 100)}%</b><span class="small mute">aciertos</span></div><div class="kpi"><b>${maxc}</b><span class="small mute">mejor combo</span></div>${cro ? `<div class="kpi"><b>+${cro}</b><span class="small mute">croissants</span></div>` : ''}</div>
@@ -1027,7 +1060,7 @@ function finish() {
   confetti(passed ? 120 : 60); fanfare();
   const after = () => showAch(got);
   if (lvAfter > lvBefore) {
-    setTimeout(() => { modal(`<div style="text-align:center">${coq(110, 'bounce')}<h3 style="font-size:28px">¡Nivel ${lvAfter}!</h3><p>Ahora eres <b>${title(lvAfter)}</b>${nm() ? ', ' + esc(nm()) : ''}. ¡Sigue así!</p><button class="btn" data-close>¡Genial!</button></div>`); fanfare(); confetti(80); after(); }, 700);
+    setTimeout(() => { modal(`<div style="text-align:center">${coq(110, 'dance')}<h3 style="font-size:28px">¡Nivel ${lvAfter}!</h3><p>Ahora eres <b>${title(lvAfter)}</b>${nm() ? ', ' + esc(nm()) : ''}. ¡Sigue así!</p><button class="btn" data-close>¡Genial!</button></div>`); fanfare(); confetti(80); after(); }, 700);
   } else after();
   if (passed) setTimeout(() => modal(`<div style="text-align:center"><div class="diploma"><span>Diplôme</span><b>Nivel ${examLv}</b><small>Français ràpid · ${new Date().toLocaleDateString('es-ES')}</small></div><p>Lo tienes guardado en tu perfil.</p><button class="btn" data-close>¡Merci !</button></div>`), 1400);
 }
@@ -1069,6 +1102,15 @@ function renderReview() {
       ${hubTile('h-timed', '#f4b400', I.clock, 'Contrarreloj', `Récord: ${S.timed}`)}
       ${hubTile('h-mist', '#e5383b', I.pen, 'Mis errores', mi ? mi + ' por corregir' : '¡Cuaderno vacío!', !mi)}
     </div>
+    <h3 class="shoph">Más actividades</h3>
+    <div class="hub">
+      ${hubTile('h-daily2', '#ff8a00', I.trophy, 'Reto del día', S.daily && S.daily.d === today() ? `Hoy: ${S.daily.p}/10` : '¡Aún no lo has hecho!')}
+      ${hubTile('h-cards', '#2bb673', I.cards, 'Tarjetas', 'Dale la vuelta y evalúate')}
+      ${hubTile('h-dict', '#5b6ee1', I.pen, 'Dictado', 'Escucha y escribe frases')}
+      ${hubTile('h-speak', '#e5383b', IC.mic, 'Habla', 'Lee en voz alta y te escucho')}
+      ${hubTile('h-fav', '#f4b400', IC.starI, 'Favoritas', `${Object.keys(S.fav || {}).length} marcadas con ★`)}
+      ${hubTile('h-vf', '#0f9bb5', IC.vf, 'Verdadero o falso', `60 s · récord ${S.vf || 0}`)}
+    </div>
     <h3 class="shoph">Juegos</h3>
     <div class="hub">
       ${hubTile('h-hang', '#0f9bb5', IC.hang, 'Ahorcado', 'Salva a Pépin del deshielo')}
@@ -1091,6 +1133,7 @@ function renderReview() {
   const on = (id, f) => document.getElementById(id).onclick = f;
   on('h-verbs', () => page('verbs', 'review')); on('h-conv', () => page('convs', 'review')); on('h-phon', () => page('phon', 'review'));
   on('h-story', () => page('stories', 'review')); on('h-timed', startTimed); on('h-mist', startMistakes);
+  on('h-daily2', startDaily); on('h-cards', startCards); on('h-dict', startDict); on('h-speak', startSpeak); on('h-fav', startFav); on('h-vf', startVF);
   on('h-hang', startHang); on('h-lela', startGender); on('h-num', renderNumbersMenu); on('h-shop', () => page('shop', 'review'));
 }
 
@@ -1100,13 +1143,15 @@ function renderMe() {
   const days = Object.keys(S.days).map(Number), t = today();
   let cal = '';
   for (let i = 34; i >= 0; i--) { const d = t - i, x = S.days[d] || 0; cal += `<i title="${x} XP" style="opacity:${x ? Math.min(1, 0.3 + x / S.goal * 0.7) : 1};background:${x ? 'var(--gold)' : 'var(--soft)'}"></i>`; }
-  app.innerHTML = `<div class="pagehead"><div class="row">${coq(70)}<div><h1>${esc(nm() || 'Mi perfil')}</h1><p style="margin:2px 0 0">${title(L.lv)} · Nivel ${L.lv}</p></div></div></div>
+  app.innerHTML = `<div class="pagehead"><div class="row tapme">${coq(70, 'wave')}<div><h1>${esc(nm() || 'Mi perfil')}</h1><p style="margin:2px 0 0">${title(L.lv)} · Nivel ${L.lv}</p></div></div></div>
   <main class="content" style="padding-top:4px">
     <div class="panel"><div class="row" style="justify-content:space-between"><b>Nivel ${L.lv}</b><span class="small mute">${L.rest} / ${L.need} XP</span></div><div class="goal"><i style="width:${L.rest / L.need * 100}%;background:var(--blue2)"></i></div><p class="small mute" style="margin:0">Próximo título: ${title(L.lv + 3 - ((L.lv - 1) % 3))}</p></div>
     <div class="grid3"><div class="kpi"><b>${streakNow()}</b><span>racha</span></div><div class="kpi"><b>${S.xp}</b><span>XP total</span></div><div class="kpi"><b>${learned().length}</b><span>palabras</span></div>
       <div class="kpi"><b>${Object.keys(S.done).length}</b><span>lecciones</span></div><div class="kpi"><b>${S.best}</b><span>mejor combo</span></div><div class="kpi"><b>${S.typed}</b><span>escritas bien</span></div>
       <div class="kpi"><b>${S.cr || 0}</b><span>croissants</span></div><div class="kpi"><b>${S.vg || 0}</b><span>gimnasios</span></div><div class="kpi"><b>${S.games || 0}</b><span>partidas</span></div></div>
     <button class="btn ghost" id="me-shop" style="margin:4px 0 8px">Vestir a Pépin en la tienda</button>
+    ${statsPanel()}
+    <div class="panel"><h3>Tus amigos</h3><div class="friends tapme"><div>${coq(76, 'wave')}<b>Pépin</b><small>tu entrenador</small></div>${Object.keys(CAST).map(k => `<div>${pal(k, 76, 'talk')}<b>${CAST[k].n}</b><small>${CAST[k].d}</small></div>`).join('')}</div><p class="small mute" style="margin:6px 0 0">Tócalos para saludarlos.</p></div>
     <div class="panel"><h3>Últimos 35 días</h3><div class="cal">${cal}</div><p class="small mute" style="margin:8px 0 0">${days.length} días activos en total${S.freeze ? ` · ${S.freeze} protector${S.freeze > 1 ? 'es' : ''} de racha` : ''}</p></div>
     <div class="panel"><h3>Diplomas</h3><div class="dips">${Object.keys(LEVELS).map(k => `<div class="dip ${S.exams[k] ? 'on' : ''}" style="--c:${LEVELS[k].color}"><b>${k}</b><small>${S.exams[k] ? S.exams[k] + '%' : '—'}</small></div>`).join('')}</div></div>
     <div class="panel"><h3>Logros · ${nAch} / ${ACH.length}</h3><div class="achs">${ACH.map(([id, t2, d]) => `<div class="achi ${S.ach[id] ? 'on' : ''}"><span class="medal">${I.trophy}</span><div><b>${esc(t2)}</b><small>${esc(d)}</small></div></div>`).join('')}</div></div>
@@ -1148,19 +1193,22 @@ function renderTheoryPage() {
 }
 
 /* ================= palabras ================= */
-let q = '';
+let q = '', wf = 0;
 function renderWords() {
   const all = Object.values(WORDS);
   app.innerHTML = `<div class="pagehead"><h1>Palabras</h1><p>${learned().length} aprendidas de ${all.length}. Busca en francés, castellano o catalán.</p></div>
-    <main class="content" style="padding-top:0"><input class="search" id="q" type="search" placeholder="Buscar… (ej. casa, maison, finestra)" value="${esc(q)}" autocomplete="off"><div id="wl"></div></main>${nav()}`;
+    <main class="content" style="padding-top:0"><input class="search" id="q" type="search" placeholder="Buscar… (ej. casa, maison, finestra)" value="${esc(q)}" autocomplete="off">
+    <div class="chips" style="margin:0 0 8px"><button class="chip ${wf ? '' : 'on'}" data-wf="0">Todas</button><button class="chip ${wf ? 'on' : ''}" data-wf="1">★ Favoritas (${Object.keys(S.fav || {}).length})</button></div><div id="wl"></div></main>${nav()}`;
+  app.querySelectorAll('[data-wf]').forEach(b => b.onclick = () => { wf = +b.dataset.wf; renderWords(); });
   const inp = document.getElementById('q');
   const draw = () => {
     const n = s => deacc(s.toLowerCase());
     const qq = n(q.trim());
-    const list = all.filter(w => S.set.free || S.srs[w.fr]).filter(w => !qq || n(w.fr + ' ' + w.es + ' ' + w.ca).includes(qq)).slice(0, 250);
+    const list = all.filter(w => wf ? (S.fav || {})[w.fr] : S.set.free || S.srs[w.fr]).filter(w => !qq || n(w.fr + ' ' + w.es + ' ' + w.ca).includes(qq)).slice(0, 250);
     const lbl = b => b <= 1 ? 'nueva' : b <= 3 ? 'aprendiendo' : b <= 5 ? 'consolidada' : 'dominada';
-    document.getElementById('wl').innerHTML = list.length ? list.map(w => `<div class="word"><button class="spk" data-say="${esc(w.fr)}" aria-label="Escuchar">${I.spk}</button><div><div class="fr">${esc(w.fr)}</div><div class="es">${esc(w.es)}${w.ca ? ` · <i>${esc(w.ca)}</i>` : ''}</div></div><span class="box">${S.srs[w.fr] ? lbl(S.srs[w.fr].b) : LS[w.l].lv}</span></div>`).join('')
-      : `<p class="mute">${learned().length ? 'Nada encontrado.' : 'Aún no hay palabras: completa tu primera lección.'}</p>`;
+    document.getElementById('wl').innerHTML = list.length ? list.map(w => `<div class="word"><button class="spk" data-say="${esc(w.fr)}" aria-label="Escuchar">${I.spk}</button><div><div class="fr">${esc(w.fr)}</div><div class="es">${esc(w.es)}${w.ca ? ` · <i>${esc(w.ca)}</i>` : ''}</div></div><span class="box">${S.srs[w.fr] ? lbl(S.srs[w.fr].b) : LS[w.l].lv}</span><button class="fav ${(S.fav || {})[w.fr] ? 'on' : ''}" data-fav="${esc(w.fr)}" aria-label="Favorita">★</button></div>`).join('')
+      : `<p class="mute">${wf ? 'Aún no tienes favoritas: toca la ★ de cualquier palabra.' : learned().length ? 'Nada encontrado.' : 'Aún no hay palabras: completa tu primera lección.'}</p>`;
+    bindFav(document.getElementById('wl'));
   };
   inp.oninput = () => { q = inp.value; draw(); };
   draw();
@@ -1398,6 +1446,7 @@ function renderVerbs() {
   const vt = S.vt || ['pr'];
   app.innerHTML = `${subhead('Gimnasio de verbos', `${VERBS.length} verbos esenciales en 6 tiempos. Elige los tiempos y entrena: tipo test y escribiendo.`)}
   <main class="content" style="padding-top:0">
+    <div class="coachrow tapme">${pal('coco', 80, 'lift')}<div class="say2">${esc(rnd(['¡Cocorico! Los verbos son los músculos del idioma. ¡A entrenar!', 'Sin verbos no hay frases. ¡12 repeticiones y a la ducha!', '¿Te atreves con el subjuntivo hoy? ¡Allez !', 'Presente, pasado, futuro… ¡Calienta bien y vamos!']))}</div></div>
     <div class="panel"><h3>¿Qué tiempos entrenas?</h3><div class="chips">${TENSES.map(([k, es, fr]) => `<button class="chip ${vt.includes(k) ? 'on' : ''}" data-vt="${k}">${es}</button>`).join('')}</div>
     <p class="small mute" style="margin:10px 0">Consejo: domina el presente antes de pasar al pasado y al futuro.</p>
     <button class="btn" id="vg-go">Entrenar 12 conjugaciones</button></div>
@@ -1529,12 +1578,12 @@ function runConv(st) {
   const bubble = (who, fr, es) => {
     const d = document.createElement('div');
     d.className = 'msg ' + who;
-    d.innerHTML = `${who === 'npc' ? `<div class="av">${esc(c.who.replace(/^(Le |La |L'|Un |Une |Monsieur |Madame )/, '')[0].toUpperCase())}</div>` : ''}<div class="mb"><div class="fr">${esc(fr)}</div><div class="es">${esc(es)}</div></div><button class="spk" data-say="${esc(fr)}" aria-label="Escuchar">${I.spk}</button>`;
+    d.innerHTML = `${who === 'npc' ? `<div class="av pav">${pal(castFor(c.who), 40, 'talk')}</div>` : ''}<div class="mb"><div class="fr">${esc(fr)}</div><div class="es">${esc(es)}</div></div><button class="spk" data-say="${esc(fr)}" aria-label="Escuchar">${I.spk}</button>`;
     d.querySelector('.mb').onclick = () => d.classList.toggle('show');
     chat.appendChild(d);
     d.scrollIntoView({ behavior: 'smooth', block: 'end' });
   };
-  const typing = () => { const d = document.createElement('div'); d.className = 'msg npc typing'; d.innerHTML = '<div class="av">…</div><div class="mb"><i></i><i></i><i></i></div>'; chat.appendChild(d); d.scrollIntoView({ behavior: 'smooth', block: 'end' }); return d; };
+  const typing = () => { const d = document.createElement('div'); d.className = 'msg npc typing'; d.innerHTML = `<div class="av pav">${pal(castFor(c.who), 40, 'talk')}</div><div class="mb"><i></i><i></i><i></i></div>`; chat.appendChild(d); d.scrollIntoView({ behavior: 'smooth', block: 'end' }); return d; };
   const step = () => {
     if (k >= c.turns.length) {
       copts.innerHTML = '';
@@ -1621,12 +1670,12 @@ function startGender() {
   const lpool = all.filter(w => S.srs[w.fr]);
   const pool = lpool.length >= 20 ? lpool : all.filter(w => LS[w.l].idx <= Math.max(10, Object.keys(S.done).length + 5));
   const qs = pick(pool, 15);
-  let i = 0, ok = 0, combo = 0, best = 0;
+  let i = 0, ok = 0, combo = 0, best = 0, lastG = null;
   const draw = () => {
     if (i >= qs.length) {
       const xp = ok + Math.floor(best / 3) * 2;
       gameDone(xp);
-      app.innerHTML = `<div class="run"><div class="res">${coq(110, ok >= 12 ? 'bounce' : '')}<h2>${ok >= 13 ? '¡Ojo de experto!' : ok >= 9 ? '¡Bien!' : 'Sigue practicando'}</h2><div class="big" style="font-size:64px">${ok}/15</div><p class="mute">+${xp} XP · mejor racha ${best}</p>
+      app.innerHTML = `<div class="run"><div class="res">${pal('gaston', 110, ok >= 9 ? 'happy' : 'sad')}<h2>${ok >= 13 ? '¡Ojo de experto!' : ok >= 9 ? '¡Bien!' : 'Sigue practicando'}</h2><div class="big" style="font-size:64px">${ok}/15</div><p class="mute">+${xp} XP · mejor racha ${best}</p>
         <p class="small mute">Truco: las palabras en <b>-tion, -té, -ure, -ette</b> suelen ser femeninas; en <b>-ment, -age, -eau, -isme</b>, masculinas.</p></div>
         <div class="rfoot"><button class="btn" id="g-a">Otra partida</button><button class="btn ghost" id="g-o" style="margin-top:10px">Salir</button></div></div>`;
       if (ok >= 12) { fanfare(); confetti(); }
@@ -1635,7 +1684,7 @@ function startGender() {
     }
     const w = qs[i], noun = w.fr.slice(3);
     app.innerHTML = `<div class="run"><div class="rtop">${backBtn}<div class="prog"><i style="width:${i / qs.length * 100}%"></i></div><div class="cmb ${combo >= 5 ? 'hot' : ''}">${combo >= 2 ? I.fire + '<b>' + combo + '</b>' : ''}</div></div>
-      <div class="rbody"><div class="kind">¿Le o la? · ${i + 1}/15</div><div class="gword">${esc(noun)}</div><div class="mute" style="text-align:center">${esc(w.es)}</div>
+      <div class="rbody"><div class="row" style="justify-content:center">${pal('gaston', 76, lastG === null ? 'talk' : lastG ? 'happy' : 'sad')}</div><div class="kind" style="text-align:center">¿Le o la? · ${i + 1}/15 · con Gaston</div><div class="gword" style="margin-top:14px">${esc(noun)}</div><div class="mute" style="text-align:center">${esc(w.es)}</div>
       <div class="lela"><button class="lb le" data-g="le">le</button><button class="lb la" data-g="la">la</button></div></div></div>`;
     document.getElementById('g-x').onclick = () => go('review');
     app.querySelectorAll('[data-g]').forEach(b => b.onclick = () => {
@@ -1643,6 +1692,7 @@ function startGender() {
       b.classList.add(good ? 'ok' : 'bad');
       app.querySelectorAll('[data-g]').forEach(x => x.disabled = true);
       say(w.fr);
+      lastG = good;
       if (good) { ok++; combo++; best = Math.max(best, combo); combo % 5 === 0 ? comboSnd(combo) : beep(true); }
       else { combo = 0; beep(false); markMist(w.fr, false); }
       i++; setTimeout(draw, good ? 550 : 1300);
@@ -1672,18 +1722,18 @@ function num2fr(n) {
 }
 function renderNumbersMenu() {
   app.innerHTML = `<div class="run"><div class="rtop">${backBtn}<div style="flex:1;font-weight:800">Números al oído</div></div><div class="rbody">
-    <div style="text-align:center">${coq(100, 'bounce')}</div><p class="q" style="font-size:20px;text-align:center">Pépin dice un número en francés y tú lo escribes en cifras.${tts ? '' : ' (Sin voz: lo verás escrito.)'}</p>
+    <div class="tapme" style="display:flex;justify-content:center">${pal('mimi', 100, 'talk')}</div><p class="q" style="font-size:20px;text-align:center">Mimi dice un número en francés y tú lo escribes en cifras.${tts ? '' : ' (Sin voz: lo verás escrito.)'}</p>
     <div class="opts">${[['0 a 20', 0, 20], ['0 a 100 (¡el 70, 80 y 90!)', 0, 100], ['100 a 1000', 100, 1000], ['Años y precios (1000 a 2099)', 1000, 2099]].map(([t, a, b], i) => `<button class="opt" data-r="${a},${b}"><b>${t}</b>${(S.nums || {})[a + '-' + b] ? ` <span class="mute small">· récord ${(S.nums || {})[a + '-' + b]}/10</span>` : ''}</button>`).join('')}</div></div></div>`;
   document.getElementById('g-x').onclick = () => go('review');
   app.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { const [a, c] = b.dataset.r.split(',').map(Number); playNumbers(a, c); });
 }
 function playNumbers(a, b) {
-  let i = 0, ok = 0;
+  let i = 0, ok = 0, lastN = null;
   const round = () => {
     if (i >= 10) {
       const key = a + '-' + b; S.nums = S.nums || {}; const rec = ok > (S.nums[key] || 0); if (rec) S.nums[key] = ok;
       const xp = ok + 4; gameDone(xp);
-      app.innerHTML = `<div class="run"><div class="res">${coq(110, ok >= 8 ? 'bounce' : '')}<h2>${rec ? '¡Nuevo récord!' : ok >= 8 ? '¡Muy buen oído!' : '¡Hecho!'}</h2><div class="big" style="font-size:64px">${ok}/10</div><p class="mute">+${xp} XP</p>
+      app.innerHTML = `<div class="run"><div class="res">${pal('mimi', 110, ok >= 7 ? 'happy' : 'sad')}<h2>${rec ? '¡Nuevo récord!' : ok >= 8 ? '¡Muy buen oído!' : '¡Hecho!'}</h2><div class="big" style="font-size:64px">${ok}/10</div><p class="mute">+${xp} XP</p>
         <p class="small mute">Recuerda: 70 = soixante-dix (60+10), 80 = quatre-vingts (4×20), 90 = quatre-vingt-dix (4×20+10). En Bélgica y Suiza dicen septante y nonante.</p></div>
         <div class="rfoot"><button class="btn" id="g-a">Otra vez</button><button class="btn ghost" id="g-o" style="margin-top:10px">Cambiar nivel</button></div></div>`;
       if (rec) { fanfare(); confetti(); }
@@ -1692,7 +1742,7 @@ function playNumbers(a, b) {
     }
     const n = a + Math.floor(Math.random() * (b - a + 1)), words = num2fr(n);
     app.innerHTML = `<div class="run"><div class="rtop">${backBtn}<div class="prog"><i style="width:${i * 10}%"></i></div><span class="small mute">${ok} ✓</span></div><div class="rbody">
-      <div class="kind">Número ${i + 1} de 10</div>${tts ? `<div class="listen"><button class="bigspk" id="nsay" aria-label="Escuchar">${I.spk.replace(/22/g, '34')}</button><button class="bigspk alt" id="nslow" aria-label="Despacio">${I.slow}</button></div>` : `<div class="bubble" style="text-align:center;font-size:22px">${esc(words)}</div>`}
+      <div class="row" style="justify-content:center">${pal('mimi', 64, lastN === null ? 'talk' : lastN ? 'happy' : 'sad')}</div><div class="kind">Número ${i + 1} de 10</div>${tts ? `<div class="listen"><button class="bigspk" id="nsay" aria-label="Escuchar">${I.spk.replace(/22/g, '34')}</button><button class="bigspk alt" id="nslow" aria-label="Despacio">${I.slow}</button></div>` : `<div class="bubble" style="text-align:center;font-size:22px">${esc(words)}</div>`}
       <input class="numin" id="nin" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="Escribe la cifra"></div>
       <div class="rfoot"><button class="btn" id="r-c" disabled>Comprobar</button></div></div>`;
     document.getElementById('g-x').onclick = () => go('review');
@@ -1703,7 +1753,7 @@ function playNumbers(a, b) {
     inp.onkeydown = e => { if (e.key === 'Enter' && inp.value) chk.click(); };
     setTimeout(() => inp.focus({ preventScroll: true }), 350);
     chk.onclick = () => {
-      const good = +inp.value === n; if (good) ok++;
+      const good = +inp.value === n; if (good) ok++; lastN = good;
       inp.disabled = true; chk.disabled = true; beep(good);
       const f = document.createElement('div');
       f.className = 'fb ' + (good ? 'ok' : 'bad');
@@ -1727,6 +1777,9 @@ const IC = {
   lela: '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><text x="1" y="17" font-size="12" font-weight="900" font-family="system-ui">le/la</text></svg>',
   num: '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><text x="1" y="17" font-size="13" font-weight="900" font-family="system-ui">123</text></svg>',
   shop: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"><path d="M4 8h16l-1.5 12h-13zM8 8a4 4 0 0 1 8 0"/></svg>',
+  mic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+  starI: '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/></svg>',
+  vf: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m2 12 4 4 6-8M14 8l7 8M21 8l-7 8"/></svg>',
   zap: '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>'
 };
 function renderStories() {
@@ -1734,6 +1787,275 @@ function renderStories() {
   <main class="content" style="padding-top:0">${STORIES.map((h, i) => { const o = storyOpen(h), d = S.stories[h.id]; return `<button class="les ${d ? 'done' : ''} ${o ? '' : 'lock'}" data-story="${i}"><span class="n">${d ? I.check : o ? I.book : I.lock}</span><span class="t">${esc(h.t)}<small>${h.lv} · ${h.lines.length} líneas · ${h.qs.length} preguntas${d ? ' · ' + d + '%' : ''}</small></span></button>`; }).join('')}</main>${nav()}`;
   bindBack();
   app.querySelectorAll('[data-story]').forEach(b => b.onclick = () => { const h = STORIES[+b.dataset.story]; if (storyOpen(h)) startStory(+b.dataset.story); else modal(`<h3>Historia bloqueada</h3><p>Se abre al completar tu primera lección de nivel ${h.lv}.</p><button class="btn" data-close>Vale</button>`); });
+}
+
+/* ================= personajes ================= */
+const CAST = {
+  mimi: { n: 'Mimi', d: 'la gata parisina' },
+  gaston: { n: 'Gaston', d: 'el caracol de Borgoña' },
+  coco: { n: 'Coco', d: 'el gallo entrenador' }
+};
+function pal(who, sz = 70, mood = '') {
+  const happy = /happy|cheer/.test(mood), sad = mood.includes('sad');
+  let b = '';
+  if (who === 'mimi') {
+    const eyes = happy ? '<path d="M33 51q5-6 10 0M57 51q5-6 10 0" stroke="#121a33" stroke-width="3" fill="none" stroke-linecap="round"/>'
+      : `<g class="eyes"><ellipse cx="38" cy="50" rx="5.5" ry="7" fill="#2bb673"/><ellipse cx="38" cy="${sad ? 52 : 50}" rx="2" ry="5" fill="#121a33"/><ellipse cx="62" cy="50" rx="5.5" ry="7" fill="#2bb673"/><ellipse cx="62" cy="${sad ? 52 : 50}" rx="2" ry="5" fill="#121a33"/></g>`;
+    b = `<ellipse cx="50" cy="96" rx="30" ry="14" fill="#8d95a8"/>
+      <g class="ears"><path d="M21 42 25 11 45 30z" fill="#8d95a8"/><path d="M79 42 75 11 55 30z" fill="#8d95a8"/><path d="M27 34l2-15 10 11z" fill="#ffb3c6"/><path d="M73 34l-2-15-10 11z" fill="#ffb3c6"/></g>
+      <circle cx="50" cy="56" r="32" fill="#a3abbd"/><ellipse cx="50" cy="68" rx="16" ry="11" fill="#eef0f5"/>
+      <circle cx="30" cy="62" r="4.5" fill="#ff8fa3" opacity=".6"/><circle cx="70" cy="62" r="4.5" fill="#ff8fa3" opacity=".6"/>
+      ${eyes}<path d="M46 62h8l-4 4z" fill="#ff7e9d"/>
+      ${sad ? '<path d="M43 72q7-5 14 0" stroke="#121a33" stroke-width="2" fill="none" stroke-linecap="round"/>' : '<path d="M50 66q-4 6-8 2M50 66q4 6 8 2" stroke="#121a33" stroke-width="2" fill="none" stroke-linecap="round"/>'}
+      <path d="M32 66l-16-3M32 70l-15 3M68 66l16-3M68 70l15 3" stroke="#5d6683" stroke-width="1.6" stroke-linecap="round"/>
+      <g transform="translate(71 27)"><path d="M0 0l-9-6v12zM0 0l9-6v12z" fill="#e5383b"/><circle r="2.6" fill="#a51f22"/></g>`;
+  } else if (who === 'gaston') {
+    const eye = (x, y) => happy ? `<path d="M${x - 4} ${y + 1}q4-5 8 0" stroke="#121a33" stroke-width="2.6" fill="none" stroke-linecap="round"/>` : `<circle cx="${x + 1}" cy="${y + (sad ? 1 : 0)}" r="3.2" fill="#121a33"/>`;
+    b = `<ellipse cx="54" cy="90" rx="42" ry="8" fill="#8bc34a"/>
+      <circle cx="62" cy="60" r="28" fill="#d9822b"/>
+      <path d="M62 60m-3 0a3 3 0 1 1 6 0a8 8 0 1 1-16 0a13 13 0 1 1 26 0a18 18 0 1 1-36 0a23 23 0 1 1 46 0" stroke="#8a4b12" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M8 92q-2-36 14-42 14 4 14 42z" fill="#9ccc65"/>
+      <g class="stalk"><path d="M17 52 11 28" stroke="#9ccc65" stroke-width="4.5" stroke-linecap="round"/><circle cx="11" cy="26" r="7" fill="#fff" stroke="#9ccc65" stroke-width="2"/>${eye(11, 26)}</g>
+      <g class="stalk s2"><path d="M27 52l5-24" stroke="#9ccc65" stroke-width="4.5" stroke-linecap="round"/><circle cx="32" cy="26" r="7" fill="#fff" stroke="#9ccc65" stroke-width="2"/>${eye(32, 26)}</g>
+      <path d="M12 68q4-5 9 0 5-5 9 0-5 4-9 1-4 3-9-1z" fill="#5a3a1a"/>
+      ${sad ? '<path d="M16 78q5-4 10 0" stroke="#3a5a1a" stroke-width="2" fill="none" stroke-linecap="round"/>' : '<path d="M15 75q6 5 12 0" stroke="#3a5a1a" stroke-width="2" fill="none" stroke-linecap="round"/>'}
+      <circle cx="12" cy="74" r="3" fill="#ff8fa3" opacity=".6"/><circle cx="31" cy="74" r="3" fill="#ff8fa3" opacity=".6"/>`;
+  } else {
+    const eyes = happy ? '<path d="M39 45q4-5 8 0M53 45q4-5 8 0" stroke="#121a33" stroke-width="2.8" fill="none" stroke-linecap="round"/>'
+      : `<g class="eyes"><circle cx="43" cy="45" r="4" fill="#121a33"/><circle cx="57" cy="45" r="4" fill="#121a33"/><circle cx="44.3" cy="43.6" r="1.3" fill="#fff"/><circle cx="58.3" cy="43.6" r="1.3" fill="#fff"/></g>`;
+    b = `<g class="al"><path d="M28 78q-18-8-16-26 10 6 18 16z" fill="#fff" stroke="#dfe4f0" stroke-width="1.5"/></g>
+      <g class="ar"><path d="M72 78q18-8 16-26-10 6-18 16z" fill="#fff" stroke="#dfe4f0" stroke-width="1.5"/></g>
+      <path d="M22 102q0-36 28-40 28 4 28 40z" fill="#2f5be0"/><path d="M27 82h46" stroke="#fff" stroke-width="5"/><path d="M25 90h50" stroke="#e5383b" stroke-width="5"/>
+      <path d="M36 24q2-13 8-4 3-11 8-2 6-9 9 3 4 3-1 8H36z" fill="#e5383b"/>
+      <ellipse cx="50" cy="46" rx="20" ry="22" fill="#fff" stroke="#dfe4f0" stroke-width="1.5"/>
+      <rect x="30" y="31" width="40" height="7" rx="3" fill="#e5383b"/>
+      ${eyes}<path d="M44 52h12l-6 8z" fill="#f4b400"/><path d="M48 60q-3 9 2 10 5-1 2-10z" fill="#e5383b"/>`;
+  }
+  return `<svg class="pal ${who} ${mood}" width="${sz}" height="${sz}" viewBox="0 0 100 104" aria-hidden="true">${b}</svg>`;
+}
+const castFor = who => /^(La |Madame|Camille|Chloé|L'agent)/.test(who) ? 'mimi' : /(Léo|Julien|Lambert|Le voisin)/.test(who) ? 'coco' : 'gaston';
+const FACTS = [
+  ['mimi', 'En Francia se dan dos besos (la bise)… ¡pero en algunas regiones son tres o cuatro!', 'On se fait la bise ?'],
+  ['gaston', 'Los franceses comen unas 16.000 toneladas de caracoles al año. Yo me escondo, por si acaso.', 'Je suis un escargot de Bourgogne.'],
+  ['coco', 'El gallo (le coq) es el símbolo de Francia porque en latín «gallus» significa gallo y galo.', 'Cocorico !'],
+  ['mimi', '«Avoir un chat dans la gorge» significa tener carraspera. ¡En castellano es una rana!', "J'ai un chat dans la gorge."],
+  ['gaston', '«Faire la grasse matinée» = quedarse en la cama hasta tarde. Mi deporte favorito.', 'Je fais la grasse matinée.'],
+  ['coco', 'En Francia, «bon appétit» se dice antes de comer, y «santé !» al brindar.', 'Santé !'],
+  ['mimi', '«Poser un lapin» (poner un conejo) es dejar plantado a alguien.', "Il m'a posé un lapin."],
+  ['gaston', 'La baguette es patrimonio de la UNESCO desde 2022. Los franceses compran unos 6.000 millones al año.', 'Une baguette, s\'il vous plaît.'],
+  ['coco', '«Ça marche !» significa «¡vale, funciona!». Se usa muchísimo.', 'Ça marche !'],
+  ['mimi', 'La «Belle Époque» fue un periodo de esplendor en París, de 1871 a 1914.', 'Paris, la Ville Lumière.'],
+  ['gaston', '«Avancer comme un escargot» = ir lentísimo. ¡Qué injusticia!', "J'avance comme un escargot."],
+  ['coco', 'El francés se habla en los cinco continentes: unos 320 millones de personas.', 'Je parle français !'],
+  ['mimi', '«Donner sa langue au chat» es rendirse en una adivinanza. ¡A mí me la dan siempre!', 'Je donne ma langue au chat.'],
+  ['gaston', 'En Quebec dicen «char» para coche y «magasiner» para ir de compras.', 'On va magasiner ?'],
+  ['coco', 'La Tour Eiffel crece unos 15 cm en verano por el calor del metal.', 'La tour Eiffel est magnifique.'],
+  ['mimi', '«Les doigts dans le nez» (los dedos en la nariz) = hacer algo facilísimo.', "C'était les doigts dans le nez !"]
+];
+function visitCard() {
+  const r = seeded(today() * 31 + 11), f = FACTS[Math.floor(r() * FACTS.length)], c = CAST[f[0]];
+  return `<div class="panel visit" id="visit"><div class="vpal">${pal(f[0], 74, 'talk')}</div><div style="flex:1"><div class="kind" style="margin:0">Hoy te visita ${c.n}, ${c.d}</div><p style="margin:4px 0 6px">${esc(f[1])}</p>
+    <button class="chip" data-say="${esc(f[2])}" style="height:auto;padding:6px 10px;text-align:left">${I.spk.replace('width="22" height="22"', 'width="16" height="16" style="display:inline;vertical-align:-3px"')} ${esc(f[2])}</button></div></div>`;
+}
+/* Pépin reacciona cuando lo tocas */
+const PEPIN_SAYS = ['Coucou !', 'On y va ?', 'Allez, allez !', 'Tu es génial !', 'Encore une leçon ?', 'Je t\'adore !', 'Bravo !', 'Ooh là là !', 'Courage !', 'C\'est parti !'];
+document.addEventListener('click', e => {
+  const c = e.target.closest('.coach .coq, .tapme .coq, .tapme .pal, .vpal .pal');
+  if (!c) return;
+  const prev = c.getAttribute('class'), mv = rnd(['dance', 'cheer', 'wave', 'wow', 'spin']);
+  const isPal = prev.startsWith('pal');
+  c.setAttribute('class', isPal ? prev.split(' ').slice(0, 2).join(' ') + ' cheer' : 'coq ' + mv);
+  say(isPal ? rnd(['Bonjour !', 'Salut !', 'Ça va ?', 'Hé !']) : rnd(PEPIN_SAYS));
+  tone([700, 900, 1100].slice(0, 2 + (Math.random() * 2 | 0)), 'sine', 0.07, 0.08);
+  clearTimeout(c._t); c._t = setTimeout(() => c.setAttribute('class', prev), 1600);
+});
+
+/* ================= reto del día ================= */
+function spick(a, n, r) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, n); }
+function startDaily() {
+  const r = seeded(today() * 17 + 9), nl = nextLesson(), upto = Math.max(nl ? nl.idx : LS.length, 3);
+  const ls = LS.slice(0, upto), ws = ls.flatMap(l => l.v), ss = ls.flatMap(l => l.s);
+  const steps = [];
+  spick(ws, 3, r).forEach((w, j) => steps.push({ k: 'quiz', w, dir: j % 2, pool: ws }));
+  spick(ws, 2, r).forEach(w => steps.push(tts ? { k: 'listen', w, pool: ws } : { k: 'quiz', w, dir: 1, pool: ws }));
+  spick(typeable(ws), 2, r).forEach(w => steps.push({ k: 'type', w }));
+  spick(ss, 1, r).forEach(s => steps.push({ k: 'gap', s, pool: ss, vpool: ws }));
+  spick(ss.filter(s => tokens(s.fr).length <= 9), 2, r).forEach(s => steps.push({ k: 'ord', s, pool: ss }));
+  begin('daily', [{ k: 'dintro' }].concat(steps.map(s => ({ ...s, noretry: true }))));
+}
+function runDIntro(st) {
+  shell(`<div class="intro tapme">${coq(120, 'wave')}<h2>Reto del día</h2><p class="mute">10 preguntas iguales para todo el mundo hoy y sin segundas oportunidades. Si sacas 8 o más, ganas croissants extra.</p>
+    ${S.daily && S.daily.d === today() ? `<p><b>Hoy ya lo has hecho: ${S.daily.p}/10.</b> Puedes intentar mejorarlo.</p>` : ''}</div>`, `<button class="btn" id="r-n">¡Acepto el reto!</button>`);
+  document.getElementById('r-n').onclick = next;
+}
+function dailyCard() {
+  const d = S.daily && S.daily.d === today() ? S.daily : null;
+  return `<button class="quick daily" id="h-daily"><span>${I.trophy}</span><div><b>Reto del día${d ? ` · ${d.p}/10` : ''}</b><small>${d ? (d.p >= 8 ? '¡Superado! Vuelve mañana para uno nuevo' : 'Hecho. ¿Lo intentas otra vez?') : '10 preguntas, sin segundas oportunidades'}</small></div></button>`;
+}
+
+/* ================= tarjetas ================= */
+function startCards() {
+  let keys = Object.keys(S.fav || {}).filter(k => WORDS[k]);
+  keys = keys.concat(dueList().filter(k => !keys.includes(k)));
+  if (keys.length < 20) keys = keys.concat(shuffle(learned().filter(k => !keys.includes(k))));
+  let ws = keys.slice(0, 20).map(k => WORDS[k]);
+  if (ws.length < 6) ws = (nextLesson() || LS[0]).v.slice(0, 12);
+  const C = { q: shuffle(ws), i: 0, known: 0, again: 0, seen: 0, dir: S.cdir || 0 };
+  const draw = () => {
+    if (!C.q.length) {
+      const xp = 5 + Math.ceil(C.seen / 2); addXP(xp); quest('review'); S.cards = (S.cards || 0) + C.seen; save();
+      app.innerHTML = `<div class="run"><div class="res">${coq(110, 'dance')}<h2>¡Mazo terminado!</h2><p class="mute">${C.seen} tarjetas · ${C.known} a la primera · ${C.again} repetidas</p><div class="big" style="font-size:56px">+${xp} XP</div></div>
+        <div class="rfoot"><button class="btn" id="c-a">Otro mazo</button><button class="btn ghost" id="c-o" style="margin-top:10px">Salir</button></div></div>`;
+      fanfare(); confetti(50); checkAndShow();
+      document.getElementById('c-a').onclick = startCards; document.getElementById('c-o').onclick = () => go('review');
+      return;
+    }
+    const w = C.q[0], front = C.dir ? w.es : w.fr;
+    const ex = Object.values(SENTS).find(s => s.fr.toLowerCase().includes(bareWord(w.fr.split(',')[0]).toLowerCase()) && s.fr.length < 70);
+    app.innerHTML = `<div class="run"><div class="rtop">${backBtn}<div style="flex:1;font-weight:800">Tarjetas</div><button class="chip" id="c-dir">${C.dir ? 'ES → FR' : 'FR → ES'}</button></div>
+      <div class="rbody"><div class="small mute" style="text-align:center">Quedan ${C.q.length} · toca la tarjeta para darle la vuelta</div>
+      <div class="fcard" id="fc"><div class="ff front"><div class="fw">${esc(front)}</div>${C.dir ? '' : `<button class="spk" data-say="${esc(w.fr)}">${I.spk}</button>`}</div>
+      <div class="ff back"><div class="fw">${esc(w.fr)}</div><div class="mute">${esc(w.es)}${w.ca ? ` · <i>${esc(w.ca)}</i>` : ''}</div>${ex ? `<div class="small" style="margin-top:10px"><b>${esc(ex.fr)}</b><br><span class="mute">${esc(ex.es)}</span></div>` : ''}<button class="spk" data-say="${esc(w.fr)}">${I.spk}</button>
+      <button class="fav ${(S.fav || {})[w.fr] ? 'on' : ''}" data-fav="${esc(w.fr)}" aria-label="Favorita">★</button></div></div></div>
+      <div class="rfoot"><div class="btns three" id="c-b" style="visibility:hidden"><button class="btn red" data-c="0">Otra vez</button><button class="btn" data-c="1">Lo sé</button><button class="btn green" data-c="2">Fácil</button></div></div></div>`;
+    document.getElementById('g-x').onclick = () => go('review');
+    document.getElementById('c-dir').onclick = () => { C.dir = S.cdir = C.dir ? 0 : 1; save(); draw(); };
+    const fc = document.getElementById('fc');
+    if (!C.dir && S.set.auto) setTimeout(() => say(w.fr), 200);
+    fc.onclick = e => { if (e.target.closest('.spk,.fav')) return; fc.classList.toggle('flip2'); document.getElementById('c-b').style.visibility = 'visible'; if (C.dir && fc.classList.contains('flip2')) say(w.fr); };
+    bindFav(fc);
+    app.querySelectorAll('[data-c]').forEach(b => b.onclick = () => {
+      const v = +b.dataset.c, x = S.srs[w.fr]; C.q.shift();
+      if (v === 0) { C.q.splice(Math.min(3, C.q.length), 0, w); C.again++; if (x) { x.b = 1; x.due = today() + 1; } beep(false); }
+      else { C.seen++; if (!w._again) C.known++; if (x) { x.b = Math.min(x.b + v, INT.length - 1); x.due = today() + INT[x.b]; } tone(v === 2 ? [660, 880, 1100] : [660, 880]); }
+      if (v === 0) w._again = 1; else delete w._again;
+      save(); draw();
+    });
+  };
+  draw();
+}
+function bindFav(root) {
+  (root || app).querySelectorAll('[data-fav]').forEach(b => b.onclick = e => {
+    e.stopPropagation();
+    S.fav = S.fav || {}; const k = b.dataset.fav;
+    if (S.fav[k]) delete S.fav[k]; else { S.fav[k] = 1; tone([880, 1175], 'sine', 0.06, 0.1); }
+    b.classList.toggle('on', !!S.fav[k]); save();
+  });
+}
+
+/* ================= favoritas ================= */
+function startFav() {
+  const ws = Object.keys(S.fav || {}).filter(k => WORDS[k]).map(k => WORDS[k]);
+  if (!ws.length) return modal(`${coq(80, 'think')}<h3>Aún no tienes favoritas</h3><p>En la pestaña <b>Palabras</b> o en las tarjetas, toca la estrella ★ de las palabras que te cuesten. Luego las entrenas aquí.</p><button class="btn" data-close>Vale</button>`);
+  const pool = ws.length >= 4 ? ws : ws.concat(Object.values(WORDS).slice(0, 40));
+  const steps = [];
+  if (ws.length >= 4) steps.push({ k: 'match', ws: pick(ws, Math.min(5, ws.length)), pool });
+  shuffle(ws).slice(0, 15).forEach((w, j) => steps.push(j % 3 === 0 && typeable([w]).length ? { k: 'type', w } : j % 3 === 1 && tts ? { k: 'listen', w, pool } : { k: 'quiz', w, dir: j % 2, pool }));
+  if (ws.length >= 6) steps.push({ k: 'mem', ws: pick(ws, 6) });
+  begin('fav', steps);
+}
+
+/* ================= dictado ================= */
+function sentPool() { const ds = doneSentences(); return ds.length >= 8 ? ds : LS.slice(0, 3).flatMap(l => l.s); }
+function startDict() {
+  if (!tts) return modal(`<h3>Sin voz</h3><p>Este navegador no tiene voz francesa, así que el dictado no funciona aquí.</p><button class="btn" data-close>Vale</button>`);
+  const ss = sentPool(), short = ss.filter(s => tokens(s.fr).length <= 8);
+  const steps = pick(short.length >= 6 ? short : ss, 5).map(s => ({ k: 'typeS', s, listen: true }));
+  pick(ss, 3).forEach(s => steps.splice(1 + (Math.random() * steps.length | 0), 0, { k: 'ord', s, pool: ss, listen: true }));
+  begin('dict', steps);
+}
+
+/* ================= habla ================= */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function startSpeak() {
+  const ss = sentPool().filter(s => tokens(s.fr).length <= 8);
+  begin('speak', pick(ss.length >= 6 ? ss : sentPool(), 6).map(s => ({ k: 'speak', s, noretry: true })));
+}
+function runSpeak(st) {
+  const s = st.s, words = tokens(s.fr);
+  shell(`${kindLbl(st, 'Dilo en voz alta')}<div class="tapme" style="display:flex;justify-content:center">${coq(80, 'think')}</div>
+    <div class="bubble speakb"><div class="row"><button class="spk" data-say="${esc(s.fr)}">${I.spk}</button><button class="spk" data-say="${esc(s.fr)}" data-slow="1">${I.slow}</button></div><div class="sfr" id="sfr">${words.map(w => `<span>${esc(w)}</span>`).join(' ')}</div><div class="mute small">${esc(s.es)}</div></div>
+    ${SR ? `<button class="mic" id="mic" aria-label="Hablar"><svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button><p class="small mute" id="mic-t" style="text-align:center">Toca el micro y lee la frase</p>`
+      : `<p class="small mute" style="text-align:center">Escucha, repítela en voz alta 2 o 3 veces imitando la melodía, y evalúate con sinceridad.</p>`}`,
+    `<div class="btns" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><button class="btn ghost" id="sp-no">Me cuesta</button><button class="btn green" id="sp-ok">Me sale bien</button></div>`);
+  if (S.set.auto) setTimeout(() => say(s.fr), 300);
+  let done = false;
+  const end = (ok, note) => {
+    if (done) return; done = true;
+    if (ok) S.spoken = (S.spoken || 0) + 1;
+    grade(st, ok, document.getElementById('sfr'));
+    feedback(ok, ok ? rnd(['¡Qué acento!', 'Parfait !', '¡Te ha entendido!', 'Bravo !']) : 'Sigue practicando', `<b>${esc(s.fr)}</b>`, s.fr, note || '');
+  };
+  document.getElementById('sp-ok').onclick = () => end(true);
+  document.getElementById('sp-no').onclick = () => end(false, 'Escúchala despacio con la tortuga y repítela por trozos.');
+  const mic = document.getElementById('mic');
+  if (!mic) return;
+  mic.onclick = () => {
+    let rec;
+    try { rec = new SR(); } catch (e) { document.getElementById('mic-t').textContent = 'El micro no está disponible: evalúate con los botones.'; return; }
+    rec.lang = 'fr-FR'; rec.interimResults = false; rec.maxAlternatives = 3;
+    mic.classList.add('on'); document.getElementById('mic-t').textContent = 'Te escucho…';
+    rec.onresult = e => {
+      const alts = [...e.results[0]].map(a => clean(a.transcript));
+      let best = 0, bestAlt = alts[0];
+      alts.forEach(a => { const got = a.split(' ').map(deacc); const m = words.filter(w => got.includes(deacc(clean(w)))).length / words.length; if (m > best) { best = m; bestAlt = a; } });
+      const got = bestAlt.split(' ').map(deacc);
+      document.getElementById('sfr').innerHTML = words.map(w => `<span class="${got.includes(deacc(clean(w))) ? 'hit' : 'miss'}">${esc(w)}</span>`).join(' ');
+      const pct = Math.round(best * 100);
+      document.getElementById('mic-t').innerHTML = `He entendido: «${esc(bestAlt)}» · <b>${pct}%</b>`;
+      setTimeout(() => end(pct >= 70, `Coincidencia: ${pct}%. Las palabras en rojo son las que no he reconocido.`), 900);
+    };
+    rec.onerror = () => { document.getElementById('mic-t').textContent = 'No he podido escucharte (el reconocimiento de voz necesita internet). Evalúate con los botones.'; };
+    rec.onend = () => mic.classList.remove('on');
+    try { rec.start(); } catch (e) {}
+  };
+}
+
+/* ================= verdadero o falso ================= */
+function startVF() {
+  let pool = learned().map(k => WORDS[k]);
+  if (pool.length < 12) pool = LS.slice(0, 3).flatMap(l => l.v);
+  const G = { score: 0, combo: 0, end: Date.now() + 60000 };
+  let tick;
+  const round = () => {
+    const w = rnd(pool), truth = Math.random() < 0.5, other = rnd(pool.filter(x => x.es !== w.es));
+    const shown = truth ? w.es : other.es;
+    app.innerHTML = `<div class="run"><div class="rtop">${backBtn}<div class="prog timer"><i id="tbar"></i></div><div class="tscore">${G.score}</div></div>
+      <div class="rbody"><div class="row" style="justify-content:center">${pal('gaston', 70, G.combo >= 5 ? 'happy' : 'talk')}</div><div class="kind" style="text-align:center">¿Verdadero o falso?</div>
+      <div class="vfq"><div class="fw">${esc(w.fr)}</div><div class="vfeq">=</div><div class="vfes">${esc(shown)}</div></div>
+      <div class="lela"><button class="lb vft" data-v="1">✓</button><button class="lb vff" data-v="0">✗</button></div></div></div>`;
+    document.getElementById('g-x').onclick = () => { clearInterval(tick); go('review'); };
+    const bar = document.getElementById('tbar');
+    clearInterval(tick);
+    const tf = () => { const left = G.end - Date.now(); bar.style.width = Math.max(0, left / 600) + '%'; bar.style.background = left < 10000 ? 'var(--bad)' : 'var(--gold)'; if (left <= 0) { clearInterval(tick); over(); } };
+    tick = setInterval(tf, 100); tf();
+    app.querySelectorAll('[data-v]').forEach(b => b.onclick = () => {
+      const good = (b.dataset.v === '1') === truth;
+      b.classList.add(good ? 'ok' : 'bad');
+      if (good) { G.score++; G.combo++; G.end += 1000; G.combo % 5 === 0 ? comboSnd(G.combo) : beep(true); }
+      else { G.combo = 0; G.end -= 3000; beep(false); if (!truth) markMist(w.fr, false); }
+      setTimeout(round, good ? 150 : 700);
+    });
+  };
+  const over = () => {
+    const rec = G.score > (S.vf || 0); if (rec) S.vf = G.score;
+    gameDone(G.score + 3);
+    app.innerHTML = `<div class="run"><div class="res">${pal('gaston', 120, rec ? 'happy' : 'talk')}<h2>${rec ? '¡Nuevo récord!' : '¡Tiempo!'}</h2><div class="big" style="font-size:72px">${G.score}</div><p class="mute">aciertos · récord ${S.vf || 0}</p><p class="small mute">Cada acierto suma 1 segundo; cada fallo resta 3.</p></div>
+      <div class="rfoot"><button class="btn" id="g-a">Otra vez</button><button class="btn ghost" id="g-o" style="margin-top:10px">Salir</button></div></div>`;
+    if (rec) { fanfare(); confetti(); }
+    document.getElementById('g-a').onclick = startVF; document.getElementById('g-o').onclick = () => go('review');
+  };
+  round();
+}
+
+/* ================= estadísticas ================= */
+function statsPanel() {
+  const t = today(), days = [], names = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
+  for (let i = 6; i >= 0; i--) days.push([t - i, S.days[t - i] || 0]);
+  const mx = Math.max(S.goal, ...days.map(d => d[1]));
+  const tot = days.reduce((a, d) => a + d[1], 0);
+  return `<div class="panel"><h3>Esta semana · ${tot} XP</h3><div class="chart">${days.map(([d, x]) => `<div class="cb"><span class="cv">${x || ''}</span><i style="height:${Math.max(3, x / mx * 100)}%;background:${x >= S.goal ? 'var(--ok)' : x ? 'var(--gold)' : 'var(--soft)'}"></i><small>${names[new Date(d * 864e5).getUTCDay()]}</small></div>`).join('')}<div class="cgoal" style="bottom:${S.goal / mx * 100}%"></div></div>
+    <h3 style="margin-top:16px">Progreso por nivel</h3>${Object.keys(LEVELS).map(k => { const ls = LS.filter(l => l.lv === k), d = ls.filter(isDone).length; return `<div class="row" style="margin:6px 0"><b style="width:30px">${k}</b><div class="goal" style="flex:1;margin:0;height:12px"><i style="width:${d / ls.length * 100}%;background:${LEVELS[k].color}"></i></div><span class="small mute" style="width:44px;text-align:right">${d}/${ls.length}</span></div>`; }).join('')}</div>`;
 }
 
 /* ================= arranque ================= */
