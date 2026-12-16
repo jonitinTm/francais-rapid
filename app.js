@@ -38,9 +38,10 @@ const I = {
 const coq = (sz = 84, mood = '', lk) => {
   const O = outfit(lk || lookOf());
   const m = mood || 'idle';
-  const happy = /happy|cheer|dance/.test(m), sad = m.includes('sad'), sleep = m.includes('sleep'), wow = m.includes('wow'), think = m.includes('think');
+  const love = m.includes('love'), happy = /happy|cheer|dance|love/.test(m), sad = m.includes('sad'), sleep = m.includes('sleep'), wow = m.includes('wow'), think = m.includes('think');
   const dx = think ? 2 : 0, dy = think ? -3 : sad ? 2 : 0;
   const eyes = sleep ? '<path d="M35 44q6 4 12 0M53 44q6 4 12 0" stroke="#121a33" stroke-width="3" fill="none" stroke-linecap="round"/>'
+    : love ? '<path d="M41 48l-6.5-6.5a3.8 3.8 0 0 1 6.5-4.2 3.8 3.8 0 0 1 6.5 4.2z" fill="#e5383b"/><path d="M59 48l-6.5-6.5a3.8 3.8 0 0 1 6.5-4.2 3.8 3.8 0 0 1 6.5 4.2z" fill="#e5383b"/>'
     : happy ? '<path d="M36 43q5-7 10 0M54 43q5-7 10 0" stroke="#121a33" stroke-width="3.4" fill="none" stroke-linecap="round"/>'
     : wow ? '<circle cx="41" cy="41" r="8" fill="#fff" stroke="#121a33" stroke-width="2"/><circle cx="59" cy="41" r="8" fill="#fff" stroke="#121a33" stroke-width="2"/><circle cx="41" cy="41" r="4.5" fill="#121a33"/><circle cx="59" cy="41" r="4.5" fill="#121a33"/>'
     : `<g class="eyes"><circle cx="${41 + dx}" cy="${42 + dy}" r="6" fill="#121a33"/><circle cx="${59 + dx}" cy="${42 + dy}" r="6" fill="#121a33"/><circle cx="${43 + dx}" cy="${40 + dy}" r="2" fill="#fff"/><circle cx="${61 + dx}" cy="${40 + dy}" r="2" fill="#fff"/></g>`
@@ -55,7 +56,8 @@ const coq = (sz = 84, mood = '', lk) => {
   const extra = (sleep ? '<g class="zz" fill="#5ab0ff" font-weight="900" font-family="system-ui"><text x="72" y="26" font-size="12">z</text><text x="80" y="16" font-size="15">z</text><text x="88" y="6" font-size="18">Z</text></g>' : '')
     + (think ? '<g class="thk"><circle cx="80" cy="20" r="9" fill="#fff" stroke="#dfe4f0"/><text x="76" y="25" font-size="14" font-weight="900" fill="#2f5be0" font-family="system-ui">?</text><circle cx="72" cy="31" r="2.5" fill="#fff" stroke="#dfe4f0"/></g>' : '')
     + (/cheer|dance/.test(m) ? '<g class="spk2" fill="#f4b400"><path d="M8 20l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M90 40l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z"/></g>' : '')
-    + (sad ? '<path d="M66 48q3 5 0 7-3-2 0-7z" fill="#5ab0ff" class="tear"/>' : '');
+    + (sad ? '<path d="M66 48q3 5 0 7-3-2 0-7z" fill="#5ab0ff" class="tear"/>' : '')
+    + (love ? '<g class="hearts" fill="#ff5c8a"><path d="M14 30l-5-5a2.8 2.8 0 0 1 5-3 2.8 2.8 0 0 1 5 3z"/><path d="M86 22l-4-4a2.3 2.3 0 0 1 4-2.5 2.3 2.3 0 0 1 4 2.5z"/></g>' : '');
   return `<svg class="coq ${m}" width="${sz}" height="${sz}" viewBox="0 0 100 100" aria-hidden="true">
   <g class="feet"><ellipse cx="38" cy="94" rx="9" ry="4" fill="#ff9f1c"/><ellipse cx="62" cy="94" rx="9" ry="4" fill="#ff9f1c"/></g>
   ${arms}
@@ -99,7 +101,7 @@ LS.forEach(l => l.s.forEach(s => { SENTS[s.fr] = { ...s, l: l.idx }; }));
 
 /* ================= estado ================= */
 const def = () => ({ v: 2, name: '', goal: 40, onb: false, done: {}, srs: {}, xp: 0, streak: 0, last: -1, days: {}, best: 0, combo: 0,
-  ach: {}, chest: -1, freeze: 0, mist: {}, exams: {}, timed: 0, typed: 0, stories: {}, cr: 0, own: [], look: {}, fav: {}, daily: null, cards: 0, spoken: 0, vf: 0, cdir: 0, q: null, qdone: 0, vt: ['pr'], vg: 0, phon: {}, convs: {}, games: 0, nums: {},
+  ach: {}, chest: -1, freeze: 0, mist: {}, exams: {}, timed: 0, typed: 0, stories: {}, cr: 0, own: [], look: {}, fav: {}, daily: null, cards: 0, spoken: 0, vf: 0, cdir: 0, moods: {}, diary: {}, pchat: {}, rain: 0, gen: '', letterSeen: 0, q: null, qdone: 0, vt: ['pr'], vg: 0, phon: {}, convs: {}, games: 0, nums: {},
   set: { free: false, sound: true, rate: 0.9, auto: true, theme: 'auto', big: false } });
 let S = def();
 try {
@@ -182,7 +184,12 @@ const ACH = [
   ['card100', 'Barajador', 'Repasa 100 tarjetas', s => (s.cards || 0) >= 100],
   ['speak20', 'Pico de oro', '20 frases dichas en voz alta', s => (s.spoken || 0) >= 20],
   ['vf25', 'Detector de mentiras', '25 aciertos en Verdadero o falso', s => (s.vf || 0) >= 25],
-  ['fav10', 'Coleccionista', 'Marca 10 palabras favoritas', s => Object.keys(s.fav || {}).length >= 10]
+  ['fav10', 'Coleccionista', 'Marca 10 palabras favoritas', s => Object.keys(s.fav || {}).length >= 10],
+  ['diary1', 'Querido diario', 'Escribe tu primera entrada del diario', s => (s.diaryN || 0) >= 1],
+  ['diary7', 'Escritor constante', '7 entradas en tu diario', s => (s.diaryN || 0) >= 7],
+  ['pchat', 'Amigo de Pépin', 'Completa todas las charlas con Pépin', s => Object.keys(s.pchat || {}).length >= 5],
+  ['rain20', 'Atrapapalabras', 'Atrapa 20 palabras en la lluvia', s => (s.rain || 0) >= 20],
+  ['mood7', 'Sincero', 'Dile a Pépin cómo estás 7 días', s => Object.keys(s.moods || {}).length >= 7]
 ];
 function checkAch() {
   const got = [];
@@ -284,10 +291,10 @@ function go(t) { tab = t; R = null; render(); window.scrollTo(0, 0); }
 function render() {
   if (!S.onb) return onboarding();
   if (R) return renderRun();
-  ({ home: renderHome, review: renderReview, guide: renderGuide, words: renderWords, settings: renderSettings, theory: renderTheoryPage, me: renderMe, verbs: renderVerbs, verb: renderVerb, phon: renderPhon, convs: renderConvs, stories: renderStories, shop: renderShop }[tab] || renderHome)();
+  ({ home: renderHome, review: renderReview, guide: renderGuide, words: renderWords, settings: renderSettings, theory: renderTheoryPage, me: renderMe, verbs: renderVerbs, verb: renderVerb, phon: renderPhon, convs: renderConvs, stories: renderStories, shop: renderShop, pchats: renderPChats, diary: renderDiary }[tab] || renderHome)();
 }
 function nav() {
-  const hl = { verbs: 'review', verb: 'review', phon: 'review', convs: 'review', stories: 'review', shop: 'review', theory: 'guide', settings: 'home' }[tab] || tab;
+  const hl = { pchats: 'review', diary: 'review', verbs: 'review', verb: 'review', phon: 'review', convs: 'review', stories: 'review', shop: 'review', theory: 'guide', settings: 'home' }[tab] || tab;
   const b = (t, ic, label) => `<button class="${hl === t ? 'on' : ''}" data-tab="${t}">${ic}${label}</button>`;
   return `<nav class="nav"><div>${b('home', I.path, 'Aprender')}${b('review', I.cards, 'Practicar')}${b('guide', I.book, 'Gramática')}${b('words', I.abc, 'Palabras')}${b('me', I.trophy, 'Yo')}</div></nav>`;
 }
@@ -301,7 +308,8 @@ let ob = 0;
 function onboarding() {
   const steps = [
     () => `<div class="obw tapme">${coq(140, 'wave')}<h1>Bonjour !</h1><p>Soy <b>Pépin</b>, un pingüino parisino y tu entrenador de francés. Con tu castellano y tu catalán vas a aprender muchísimo más rápido de lo que crees.</p></div><button class="btn" id="ob-n">¡Vamos!</button>`,
-    () => `<div class="obw">${coq(110)}<h1>¿Cómo te llamas?</h1><p>Así te animo por tu nombre.</p><input class="search" id="ob-name" maxlength="20" placeholder="Tu nombre" value="${esc(S.name)}" autocomplete="given-name"></div><button class="btn" id="ob-n">Continuar</button>`,
+    () => `<div class="obw">${coq(110)}<h1>¿Cómo te llamas?</h1><p>Así te animo por tu nombre.</p><input class="search" id="ob-name" maxlength="20" placeholder="Tu nombre" value="${esc(S.name)}" autocomplete="given-name">
+      <p class="small mute" style="margin:10px 0 6px">En francés, los adjetivos cambian: ¿cómo te hablo?</p><div class="row" style="justify-content:center">${[['m', 'content (masc.)'], ['f', 'contente (fem.)']].map(([k, t]) => `<button class="chip ${(S.gen || 'm') === k ? 'on' : ''}" data-gen="${k}">${t}</button>`).join('')}</div></div><button class="btn" id="ob-n">Continuar</button>`,
     () => `<div class="obw">${coq(100)}<h1>¿Cuánto quieres entrenar al día, ${esc(nm() || 'campeón')}?</h1>
       <div class="opts">${[[25, 'Tranquilo', '≈ 10 min'], [40, 'Normal', '≈ 15 min · recomendado'], [70, 'Intenso', '≈ 25 min'], [110, 'Modo bestia', '≈ 40 min']].map(([g, t, d]) => `<button class="opt ${S.goal === g ? 'sel' : ''}" data-goal="${g}"><b>${t}</b> · ${g} XP <span class="mute small">${d}</span></button>`).join('')}</div></div><button class="btn" id="ob-n">Continuar</button>`,
     () => `<div class="obw">${coq(100)}<h1>¿Qué francés sabes ya?</h1>
@@ -311,6 +319,7 @@ function onboarding() {
   app.innerHTML = `<div class="run ob"><div class="rbody">${steps[ob]()}</div><div class="dots">${steps.map((_, i) => `<i class="${i === ob ? 'on' : ''}"></i>`).join('')}</div></div>`;
   app.querySelectorAll('[data-goal]').forEach(b => b.onclick = () => { S.goal = +b.dataset.goal; onboarding(); });
   app.querySelectorAll('[data-lvl]').forEach(b => b.onclick = () => { S.set.free = b.dataset.lvl === '1'; onboarding(); });
+  app.querySelectorAll('[data-gen]').forEach(b => b.onclick = () => { const ni = document.getElementById('ob-name'); if (ni) S.name = ni.value.trim().slice(0, 20); S.gen = b.dataset.gen; onboarding(); });
   const nInp = document.getElementById('ob-name');
   if (nInp) nInp.onkeydown = e => { if (e.key === 'Enter') document.getElementById('ob-n').click(); };
   document.getElementById('ob-n').onclick = () => {
@@ -383,14 +392,21 @@ function renderHome() {
     <div class="coach">${coq(78, homeMood())}<div class="say">${esc(coachLine())}</div></div>${card}</header>
     <main class="content">
     <button class="quick" id="h-quick"><span>${IC.zap}</span><div><b>Tengo 3 minutos</b><small>Una ronda rápida de repaso para cualquier rato libre</small></div></button>
-    ${dailyCard()}${visitCard()}${wodCard()}${questPanel()}
+    ${letterNew() ? `<button class="letterb" id="h-let"><span>${coq(46, 'love')}</span><div><b>¡Tienes una carta de Pépin!</b><small>Toca para abrirla</small></div></button>` : ''}
+    ${moodCard()}${dailyCard()}${visitCard()}${wodCard()}${questPanel()}
     <div class="hub" style="margin-bottom:6px">
       ${hubTile('hh-conv', '#1f9d55', IC.chat, 'Conversar', 'Elige qué responder')}
       ${hubTile('hh-verbs', '#7a3fd1', IC.verb, 'Verbos', 'Gimnasio de conjugación')}
+      ${hubTile('hh-pchat', '#2f5be0', IC.chat, 'Charla con Pépin', 'Te pregunta por tu vida')}
+      ${hubTile('hh-diary', '#d63384', I.pen, 'Mi diario', S.diary && S.diary[today()] ? '¡Hoy ya has escrito!' : 'Escribe 3 frases de hoy')}
     </div>
     ${lv}</main>${nav()}`;
   document.getElementById('h-quick').onclick = startQuick;
   document.getElementById('h-daily').onclick = startDaily;
+  document.getElementById('hh-pchat').onclick = () => page('pchats', 'home');
+  document.getElementById('hh-diary').onclick = () => page('diary', 'home');
+  const hl2 = document.getElementById('h-let'); if (hl2) hl2.onclick = () => { showLetter(); setTimeout(renderHome, 50); };
+  bindMood();
   document.getElementById('h-cr').onclick = () => page('shop', 'home');
   document.getElementById('hh-conv').onclick = () => page('convs', 'home');
   document.getElementById('hh-verbs').onclick = () => page('verbs', 'home');
@@ -468,7 +484,7 @@ function lessonSteps(L) {
 
 /* ================= runner ================= */
 function begin(mode, steps, extra) {
-  R = { mode, steps, i: 0, ok: 0, tot: 0, t0: Date.now(), xp: 0, combo: 0, maxc: 0, ...extra };
+  R = { mode, steps, i: 0, ok: 0, tot: 0, t0: Date.now(), xp: 0, combo: 0, maxc: 0, hints: mode === 'exam' || mode === 'daily' ? 0 : 3, wr: 0, ...extra };
   window.scrollTo(0, 0);
   render();
 }
@@ -546,14 +562,15 @@ function grade(st, ok, el) {
     if (R.combo > S.best) S.best = R.combo;
     quest('combo', R.combo, true);
     const mult = 1 + Math.floor(R.combo / 5);
-    const g = 2 * mult; R.xp += g;
+    const g = st.hinted ? 1 : 2 * mult; R.xp += g; R.wr = 0;
+    if (R.combo === 4 && Math.random() < 0.6) setTimeout(() => peek(CHEERS_OK), 500);
     const r = el && el.getBoundingClientRect ? el.getBoundingClientRect() : null;
     floatXP(g, r ? r.left + r.width / 2 : null, r ? r.top : null);
     if (R.combo % 5 === 0) {
       comboSnd(R.combo);
       toast(`<div class="row">${coq(44, R.combo >= 10 ? 'dance' : 'wow')}<div><b>¡Combo x${R.combo}!</b><br>${esc(rnd(['Estás on fire', 'Imparable', 'Incroyable !', 'Qué cabeza', 'Sigue así', 'C\'est magnifique !']))}${nm() ? ', ' + esc(nm()) : ''}. XP x${mult}</div></div>`, 'combo');
     } else beep(true);
-  } else { R.combo = 0; beep(false); }
+  } else { R.combo = 0; beep(false); R.wr = (R.wr || 0) + 1; if (R.wr === 2) setTimeout(() => peek(CHEERS_BAD), 500); }
   updCombo();
   save();
 }
@@ -570,7 +587,7 @@ function quit() {
 }
 function shell(body, foot) {
   const p = R.i / R.steps.length * 100;
-  app.innerHTML = `<div class="run"><div class="rtop"><button class="x" id="r-x" aria-label="Salir">${I.x}</button><div class="prog"><i style="width:${p}%"></i></div><div class="cmb" id="cmb"></div></div>
+  app.innerHTML = `<div class="run"><div class="rtop"><button class="x" id="r-x" aria-label="Salir">${I.x}</button><div class="prog"><i style="width:${p}%"></i></div><div class="cmb" id="cmb"></div>${hintable(R.steps[R.i]) ? `<button class="hintb" id="r-h" aria-label="Pedir ayuda">${BULB}<small>${R.hints}</small></button>` : ''}</div>
     <div class="rbody">${body}</div><div class="rfoot">${foot || ''}</div></div>`;
   document.getElementById('r-x').onclick = quit;
   updCombo();
@@ -831,6 +848,7 @@ function runGap(st) {
   const used = new Set(tk.map(norm));
   const pool = [...new Set(st.pool.flatMap(x => tokens(x.fr)).concat((st.vpool || []).map(w => bareWord(w.fr)).filter(x => !x.includes(' '))))].filter(t => !used.has(norm(t)) && t.length >= 2 && low(t));
   const opts = shuffle([ans, ...pick(pool, 3)]);
+  st._ans = ans;
   shell(`${kindLbl(st, 'Completa la frase')}<div class="gapq">${tk.map((t, i) => i === gi ? '<span class="gap" id="gp">____</span>' : esc(t)).join(' ')}</div><p class="mute" style="margin:0 0 16px">${esc(s.es)}</p>
     <div class="opts two">${opts.map((o, i) => `<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div>`);
   const bs = [...app.querySelectorAll('.opt')];
@@ -1021,6 +1039,9 @@ function finish() {
     S.convs[c.id] = Math.max(S.convs[c.id] || 0, Math.round(acc * 100)); quest('conv');
     bonus = first ? 30 : 10; ttl = '¡Conversación superada!';
     line = `Has hablado con ${c.who} y has acertado a la primera el ${Math.round(acc * 100)}% de tus respuestas.`;
+  } else if (mode === 'pchat') {
+    S.pchat = S.pchat || {}; const first = !S.pchat[R.pi]; S.pchat[R.pi] = 1; quest('conv');
+    bonus = first ? 20 : 8; ttl = '¡Qué buena charla!'; line = `A Pépin le ha encantado hablar contigo${nm() ? ', ' + nm() : ''}. ¡Vuelve a charlar cuando quieras!`;
   } else if (mode === 'daily') {
     const sc = Math.round(acc * 10), first = !(S.daily && S.daily.d === today());
     S.daily = { d: today(), p: Math.max(sc, first ? 0 : S.daily.p) }; S.dailyN = (S.dailyN || 0) + (first ? 1 : 0);
@@ -1049,7 +1070,7 @@ function finish() {
   const chestReady = (S.days[today()] || 0) >= S.goal && S.chest !== today();
   R = null;
   app.innerHTML = `<div class="run"><div class="res tapme">
-    ${coq(110, stars === 3 ? 'cheer' : stars === 2 ? 'dance' : 'happy')}
+    <div class="slidein">${coq(110, stars === 3 ? 'cheer' : stars === 2 ? 'dance' : 'love')}</div>
     <div class="bigstars">${[1, 2, 3].map(i => `<span class="${i <= stars ? '' : 'off'}">${I.bigstar}</span>`).join('')}</div>
     <h2>${ttl}</h2><p class="mute">${esc(line)}</p>
     <div class="kpis"><div class="kpi"><b>+${xp}</b><span class="small mute">XP</span></div><div class="kpi"><b>${Math.round(acc * 100)}%</b><span class="small mute">aciertos</span></div><div class="kpi"><b>${maxc}</b><span class="small mute">mejor combo</span></div>${cro ? `<div class="kpi"><b>+${cro}</b><span class="small mute">croissants</span></div>` : ''}</div>
@@ -1110,12 +1131,16 @@ function renderReview() {
       ${hubTile('h-speak', '#e5383b', IC.mic, 'Habla', 'Lee en voz alta y te escucho')}
       ${hubTile('h-fav', '#f4b400', IC.starI, 'Favoritas', `${Object.keys(S.fav || {}).length} marcadas con ★`)}
       ${hubTile('h-vf', '#0f9bb5', IC.vf, 'Verdadero o falso', `60 s · récord ${S.vf || 0}`)}
+      ${hubTile('h-pchat', '#2f5be0', IC.chat, 'Charla con Pépin', `${Object.keys(S.pchat || {}).length}/${PCHATS.length} charlas`)}
+      ${hubTile('h-diary', '#d63384', I.pen, 'Mi diario', `${Object.keys(S.diary || {}).length} entradas`)}
     </div>
     <h3 class="shoph">Juegos</h3>
     <div class="hub">
       ${hubTile('h-hang', '#0f9bb5', IC.hang, 'Ahorcado', 'Salva a Pépin del deshielo')}
       ${hubTile('h-lela', '#d63384', IC.lela, '¿Le o la?', 'Adivina el género')}
       ${hubTile('h-num', '#3a5bd9', IC.num, 'Números al oído', 'Escucha y escribe la cifra')}
+      ${hubTile('h-rain', '#1f9d55', IC.rain, 'Lluvia de palabras', `Atrápalas · récord ${S.rain || 0}`)}
+      ${hubTile('h-halves', '#7a3fd1', IC.halves, 'Une las mitades', 'Repara las frases de Gaston')}
       ${hubTile('h-shop', '#c8733a', IC.shop, 'Tienda', `${S.cr || 0} croissants`)}
     </div>
     ${n ? `<div class="panel"><h3>Tu memoria</h3>${boxes.map((b, i) => `<div style="margin:10px 0"><div class="row" style="justify-content:space-between"><span>${lbl[i]}</span><b>${b}</b></div><div class="goal" style="margin:4px 0 0;height:12px"><i style="width:${n ? b / n * 100 : 0}%;background:${cl[i]}"></i></div></div>`).join('')}
@@ -1134,6 +1159,7 @@ function renderReview() {
   on('h-verbs', () => page('verbs', 'review')); on('h-conv', () => page('convs', 'review')); on('h-phon', () => page('phon', 'review'));
   on('h-story', () => page('stories', 'review')); on('h-timed', startTimed); on('h-mist', startMistakes);
   on('h-daily2', startDaily); on('h-cards', startCards); on('h-dict', startDict); on('h-speak', startSpeak); on('h-fav', startFav); on('h-vf', startVF);
+  on('h-pchat', () => page('pchats', 'review')); on('h-diary', () => page('diary', 'review')); on('h-rain', startRain); on('h-halves', startHalves);
   on('h-hang', startHang); on('h-lela', startGender); on('h-num', renderNumbersMenu); on('h-shop', () => page('shop', 'review'));
 }
 
@@ -1150,6 +1176,7 @@ function renderMe() {
       <div class="kpi"><b>${Object.keys(S.done).length}</b><span>lecciones</span></div><div class="kpi"><b>${S.best}</b><span>mejor combo</span></div><div class="kpi"><b>${S.typed}</b><span>escritas bien</span></div>
       <div class="kpi"><b>${S.cr || 0}</b><span>croissants</span></div><div class="kpi"><b>${S.vg || 0}</b><span>gimnasios</span></div><div class="kpi"><b>${S.games || 0}</b><span>partidas</span></div></div>
     <button class="btn ghost" id="me-shop" style="margin:4px 0 8px">Vestir a Pépin en la tienda</button>
+    <button class="btn ghost" id="me-let" style="margin:0 0 8px">Leer la carta de Pépin</button>
     ${statsPanel()}
     <div class="panel"><h3>Tus amigos</h3><div class="friends tapme"><div>${coq(76, 'wave')}<b>Pépin</b><small>tu entrenador</small></div>${Object.keys(CAST).map(k => `<div>${pal(k, 76, 'talk')}<b>${CAST[k].n}</b><small>${CAST[k].d}</small></div>`).join('')}</div><p class="small mute" style="margin:6px 0 0">Tócalos para saludarlos.</p></div>
     <div class="panel"><h3>Últimos 35 días</h3><div class="cal">${cal}</div><p class="small mute" style="margin:8px 0 0">${days.length} días activos en total${S.freeze ? ` · ${S.freeze} protector${S.freeze > 1 ? 'es' : ''} de racha` : ''}</p></div>
@@ -1157,6 +1184,7 @@ function renderMe() {
     <div class="panel"><h3>Logros · ${nAch} / ${ACH.length}</h3><div class="achs">${ACH.map(([id, t2, d]) => `<div class="achi ${S.ach[id] ? 'on' : ''}"><span class="medal">${I.trophy}</span><div><b>${esc(t2)}</b><small>${esc(d)}</small></div></div>`).join('')}</div></div>
   </main>${nav()}`;
   document.getElementById('me-shop').onclick = () => page('shop', 'me');
+  document.getElementById('me-let').onclick = showLetter;
 }
 
 /* ================= gramática ================= */
@@ -1226,6 +1254,7 @@ function renderSettings() {
       ${sw('s-free', S.set.free, 'Modo libre', 'Desbloquea todas las lecciones y exámenes')}
       <div class="setrow"><div><b>Tema</b><div class="small mute">Claro, oscuro o como el móvil</div></div><div class="row">${[['auto', 'Auto'], ['light', 'Claro'], ['dark', 'Oscuro']].map(([k, t]) => `<button class="chip ${S.set.theme === k ? 'on' : ''}" data-th2="${k}">${t}</button>`).join('')}</div></div>
       ${sw('s-big', S.set.big, 'Texto grande', 'Letra más grande en toda la app')}
+      <div class="setrow"><div><b>Háblame en</b><div class="small mute">Para los adjetivos: content / contente</div></div><div class="row">${[['m', 'Masculino'], ['f', 'Femenino']].map(([k, t]) => `<button class="chip ${(S.gen || 'm') === k ? 'on' : ''}" data-gen="${k}">${t}</button>`).join('')}</div></div>
       <div class="setrow"><div><b>Velocidad de la voz</b><div class="small mute" id="s-rv">${Math.round(S.set.rate * 100)} %</div></div><input type="range" id="s-rate" min="0.5" max="1.2" step="0.05" value="${S.set.rate}"></div>
       <div class="setrow"><div><b>Probar voz</b><div class="small mute">${tts ? (voice ? esc(voice.name) : 'Voz francesa del sistema') : 'Este navegador no tiene voz'}</div></div><button class="spk" data-say="Bonjour ! Je m'appelle Pépin. Bienvenue en France.">${I.spk}</button></div>
     </div>
@@ -1239,6 +1268,7 @@ function renderSettings() {
   const tog = (id, k) => document.getElementById(id).onclick = () => { S.set[k] = !S.set[k]; save(); renderSettings(); };
   tog('s-auto', 'auto'); tog('s-sound', 'sound'); tog('s-free', 'free');
   document.getElementById('s-big').onclick = () => { S.set.big = !S.set.big; save(); applyLook(); renderSettings(); };
+  app.querySelectorAll('[data-gen]').forEach(b => b.onclick = () => { S.gen = b.dataset.gen; save(); renderSettings(); });
   app.querySelectorAll('[data-th2]').forEach(b => b.onclick = () => { S.set.theme = b.dataset.th2; save(); applyLook(); renderSettings(); });
   document.getElementById('s-name').onchange = e => { S.name = e.target.value.trim().slice(0, 20); save(); };
   app.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { S.goal = +b.dataset.g; save(); renderSettings(); });
@@ -1578,12 +1608,12 @@ function runConv(st) {
   const bubble = (who, fr, es) => {
     const d = document.createElement('div');
     d.className = 'msg ' + who;
-    d.innerHTML = `${who === 'npc' ? `<div class="av pav">${pal(castFor(c.who), 40, 'talk')}</div>` : ''}<div class="mb"><div class="fr">${esc(fr)}</div><div class="es">${esc(es)}</div></div><button class="spk" data-say="${esc(fr)}" aria-label="Escuchar">${I.spk}</button>`;
+    d.innerHTML = `${who === 'npc' ? `<div class="av pav">${c.who === 'Pépin' ? coq(40) : pal(castFor(c.who), 40, 'talk')}</div>` : ''}<div class="mb"><div class="fr">${esc(fr)}</div><div class="es">${esc(es)}</div></div><button class="spk" data-say="${esc(fr)}" aria-label="Escuchar">${I.spk}</button>`;
     d.querySelector('.mb').onclick = () => d.classList.toggle('show');
     chat.appendChild(d);
     d.scrollIntoView({ behavior: 'smooth', block: 'end' });
   };
-  const typing = () => { const d = document.createElement('div'); d.className = 'msg npc typing'; d.innerHTML = `<div class="av pav">${pal(castFor(c.who), 40, 'talk')}</div><div class="mb"><i></i><i></i><i></i></div>`; chat.appendChild(d); d.scrollIntoView({ behavior: 'smooth', block: 'end' }); return d; };
+  const typing = () => { const d = document.createElement('div'); d.className = 'msg npc typing'; d.innerHTML = `<div class="av pav">${c.who === 'Pépin' ? coq(40, 'think') : pal(castFor(c.who), 40, 'talk')}</div><div class="mb"><i></i><i></i><i></i></div>`; chat.appendChild(d); d.scrollIntoView({ behavior: 'smooth', block: 'end' }); return d; };
   const step = () => {
     if (k >= c.turns.length) {
       copts.innerHTML = '';
@@ -1780,6 +1810,8 @@ const IC = {
   mic: '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
   starI: '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/></svg>',
   vf: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m2 12 4 4 6-8M14 8l7 8M21 8l-7 8"/></svg>',
+  rain: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M7 15a4 4 0 0 1 .5-8A6 6 0 0 1 19 9a3 3 0 0 1-1 6z" fill="currentColor"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"/></svg>',
+  halves: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"><path d="M3 7h8l-2 5 2 5H3zM21 7h-8l2 5-2 5h8z"/></svg>',
   zap: '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>'
 };
 function renderStories() {
@@ -2057,6 +2089,351 @@ function statsPanel() {
   return `<div class="panel"><h3>Esta semana · ${tot} XP</h3><div class="chart">${days.map(([d, x]) => `<div class="cb"><span class="cv">${x || ''}</span><i style="height:${Math.max(3, x / mx * 100)}%;background:${x >= S.goal ? 'var(--ok)' : x ? 'var(--gold)' : 'var(--soft)'}"></i><small>${names[new Date(d * 864e5).getUTCDay()]}</small></div>`).join('')}<div class="cgoal" style="bottom:${S.goal / mx * 100}%"></div></div>
     <h3 style="margin-top:16px">Progreso por nivel</h3>${Object.keys(LEVELS).map(k => { const ls = LS.filter(l => l.lv === k), d = ls.filter(isDone).length; return `<div class="row" style="margin:6px 0"><b style="width:30px">${k}</b><div class="goal" style="flex:1;margin:0;height:12px"><i style="width:${d / ls.length * 100}%;background:${LEVELS[k].color}"></i></div><span class="small mute" style="width:44px;text-align:right">${d}/${ls.length}</span></div>`; }).join('')}</div>`;
 }
+
+/* ================= compañeros que ayudan ================= */
+const BULB = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" fill="#ffe27a"/></svg>';
+const OPT_KINDS = ['quiz', 'listen', 'gap', 'vq', 'sq'], TXT_KINDS = ['type', 'typeS', 'spell', 'vt', 'ord'];
+function hintAns(st) {
+  switch (st.k) {
+    case 'quiz': return st.dir === 0 ? st.w.es : st.w.fr;
+    case 'listen': return st.w.fr;
+    case 'type': return st.w.fr.split(',')[0];
+    case 'spell': return bareWord(st.w.fr.split(',')[0]).trim();
+    case 'typeS': case 'ord': return st.s.fr;
+    case 'gap': return st._ans;
+    case 'vq': case 'vt': return conj(st.v, st.t)[st.i];
+    case 'sq': return st.q[1];
+  }
+  return '';
+}
+const hintable = st => st && !R.noHints && (OPT_KINDS.includes(st.k) || TXT_KINDS.includes(st.k));
+const gn = (m, f) => S.gen === 'f' ? f : m;
+function helper(who, html, mood = 'talk') {
+  document.querySelectorAll('.helper').forEach(h => h.remove());
+  const d = document.createElement('div');
+  d.className = 'helper';
+  d.innerHTML = `${who === 'pepin' ? coq(56, mood === 'talk' ? 'think' : mood) : pal(who, 56, mood)}<div class="hb"><b>${who === 'pepin' ? 'Pépin' : CAST[who].n}</b> ${html}</div>`;
+  const body = app.querySelector('.rbody');
+  if (body) { body.appendChild(d); d.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+}
+function useHint() {
+  const st = R.steps[R.i];
+  if (!hintable(st)) return;
+  if (R.hints <= 0) return helper('pepin', `Ya no quedan pistas en esta sesión${nm() ? ', ' + esc(nm()) : ''}. ¡Confío en ti!`, 'wave');
+  const ans = hintAns(st);
+  if (!ans) return;
+  st.hinted = (st.hinted || 0) + 1; R.hints--;
+  tone([880, 1320], 'sine', 0.06, 0.1);
+  if (OPT_KINDS.includes(st.k)) {
+    const wrong = [...app.querySelectorAll('.opt:not([disabled])')].filter(b => norm(b.textContent.trim()) !== norm(ans) && !b.classList.contains('gone'));
+    pick(wrong, Math.max(1, wrong.length - 1)).forEach(b => { b.classList.add('gone'); b.disabled = true; });
+    helper('gaston', `He quitado ${wrong.length > 2 ? 'dos respuestas falsas' : 'una respuesta falsa'}. Despacito y con buena letra…`);
+  } else if (st.hinted === 1) {
+    const ws = ans.split(' ');
+    const pat = ws.length === 1 ? ans.slice(0, Math.max(1, Math.ceil(ans.length / 3))) + '…' : ws.map((w, i) => i === 0 ? w : w[0] + '…').join(' ');
+    helper('mimi', `Miaou… empieza así: <span class="hpat">${esc(pat)}</span>`);
+  } else {
+    const ws = ans.split(' ');
+    const pat = ws.map(w => w.length <= 3 ? w : w.slice(0, Math.ceil(w.length / 2)) + '…').join(' ');
+    helper('coco', `¡Cocorico! Te doy más: <span class="hpat">${esc(pat)}</span>`);
+  }
+  const hb = document.getElementById('r-h'); if (hb) hb.querySelector('small').textContent = R.hints;
+}
+document.addEventListener('click', e => { if (e.target.closest('#r-h')) useHint(); });
+/* aparece un compañero para animarte */
+const CHEERS_BAD = [
+  ['pepin', 'sad', n => `No pasa nada${n}. Los errores son la forma en que el cerebro aprende.`],
+  ['mimi', 'talk', n => `Respira${n}. Lee la pregunta despacito, sin prisa.`],
+  ['gaston', 'talk', n => `Yo voy lento y llego igual${n}. Toca la bombilla si necesitas ayuda.`],
+  ['coco', 'lift', n => `¡Arriba${n}! Hasta los franceses dudan con esto.`]
+];
+const CHEERS_OK = [
+  ['mimi', 'happy', n => `¡Miaou! Qué bien lo haces${n}.`],
+  ['coco', 'lift', n => `¡Cocorico! Ese combo es de campeón${n}.`],
+  ['gaston', 'happy', n => `¡Increíble${n}! Ni yo iría tan rápido.`],
+  ['pepin', 'love', n => `¡Me encanta cómo aprendes${n}!`]
+];
+function peek(list) {
+  if (document.querySelector('.peek')) return;
+  const [who, mood, f] = rnd(list), n = nm() ? ', ' + nm() : '';
+  const d = document.createElement('div');
+  d.className = 'peek';
+  d.innerHTML = `<div class="pb">${esc(f(n))}</div>${who === 'pepin' ? coq(64, mood) : pal(who, 64, mood)}`;
+  document.body.appendChild(d);
+  setTimeout(() => d.classList.add('out'), 3200);
+  setTimeout(() => d.remove(), 3700);
+}
+
+/* ================= ¿cómo estás hoy? ================= */
+const MOODS = [
+  ['happy', n => `Je suis ${gn('content', 'contente')} !`, 'contento/a', 'Super ! Moi aussi je suis content de te voir.', 'happy'],
+  ['tired', n => `Je suis ${gn('fatigué', 'fatiguée')}.`, 'cansado/a', 'Courage ! Aujourd\'hui, on fait une leçon tranquille.', 'sleep'],
+  ['sad', n => `Je suis un peu triste.`, 'un poco triste', 'Oh… Je suis là. Un peu de français, ça change les idées.', 'love'],
+  ['motiv', n => `Je suis ${gn('motivé', 'motivée')} !`, 'motivado/a', 'Génial ! Alors on va battre des records aujourd\'hui !', 'dance']
+];
+function moodCard() {
+  const m = (S.moods || {})[today()];
+  if (m) { const M = MOODS.find(x => x[0] === m); return `<div class="panel moodc tapme"><div class="row">${coq(60, M[4])}<div style="flex:1"><div class="kind" style="margin:0">Hoy estás: ${M[2]}</div><div class="fr" style="font-weight:700">${esc(M[1]())}</div><div class="small mute">${esc(M[3])}</div></div><button class="spk" data-say="${esc(M[1]())}">${I.spk}</button></div></div>`; }
+  return `<div class="panel moodc"><div class="kind" style="margin:0 0 8px">Pépin pregunta: Comment ça va aujourd'hui${nm() ? ', ' + esc(nm()) : ''} ?</div>
+    <div class="moods">${MOODS.map(M => `<button data-mood="${M[0]}">${coq(52, M[4] === 'love' ? 'sad' : M[4] === 'dance' ? 'wow' : M[4])}<small>${M[2]}</small></button>`).join('')}</div></div>`;
+}
+function bindMood() {
+  app.querySelectorAll('[data-mood]').forEach(b => b.onclick = () => {
+    const M = MOODS.find(x => x[0] === b.dataset.mood);
+    S.moods = S.moods || {}; S.moods[today()] = M[0]; save();
+    say(M[1]()); setTimeout(() => say(M[3]), 1800);
+    tone([660, 990], 'sine', 0.07, 0.1);
+    renderHome();
+    toast(`<div class="row">${coq(44, M[4])}<div><b>${esc(M[1]())}</b><br>Así se dice «estoy ${M[2]}». Pépin: ${esc(M[3])}</div></div>`);
+  });
+}
+
+/* ================= charla con Pépin ================= */
+const PCHATS = [
+  ['Comment ça va ?', `
+N|Coucou {n} ! Comment ça va aujourd'hui ?|¡Hola {n}! ¿Qué tal hoy?
+U|Ça va bien, merci ! Et toi ?|Je m'appelle mardi.|J'ai deux pingouins.|¡Bien, gracias! ¿Y tú?
+N|Moi, ça va super ! J'ai mangé trois poissons ce matin.|¡Yo genial! He comido tres peces esta mañana.
+U|Trois poissons ? Tu as faim, toi !|Je suis un poisson.|Il est midi et quart.|¿Tres peces? ¡Qué hambre tienes!
+N|Hi hi ! Les pingouins mangent beaucoup. Et toi, tu as mangé quoi ?|¡Ji, ji! Los pingüinos comemos mucho. ¿Y tú qué has comido?
+U|J'ai mangé du pain et un fruit.|Je mange le français.|Oui, je suis Pépin.|He comido pan y una fruta.
+N|Très bien ! Allez, on apprend un peu de français ensemble ?|¡Muy bien! Venga, ¿aprendemos un poco de francés juntos?
+U|Avec plaisir, Pépin !|Non, je suis une table.|Bonne année !|¡Con mucho gusto, Pépin!
+`],
+  ['Tu fin de semana', `
+N|{n}, qu'est-ce que tu as fait ce week-end ?|{n}, ¿qué hiciste este fin de semana?
+U|Je suis allé{e} au cinéma avec des amis.|Je vais naître demain.|J'ai quinze pieds.|Fui al cine con unos amigos.
+N|Ah, super ! Tu as vu quel film ?|¡Ah, genial! ¿Qué película viste?
+U|Une comédie française, très drôle !|Un poisson rouge.|Le lundi matin.|¡Una comedia francesa, muy divertida!
+N|Moi, j'ai fait du patin sur la glace. C'est mon sport préféré !|Yo patiné sobre el hielo. ¡Es mi deporte favorito!
+U|Normal, tu es un pingouin !|Je n'aime pas les films.|Je suis allé à la boulangerie hier soir demain.|¡Normal, eres un pingüino!
+N|Ha ha ! Exactement. Le week-end prochain, on va à la plage ensemble ?|¡Ja, ja! Exacto. ¿El fin de semana que viene vamos juntos a la playa?
+U|Bonne idée, mais il fait trop chaud pour toi !|Oui, à huit kilos.|Merci, docteur.|¡Buena idea, pero hace demasiado calor para ti!
+`],
+  ['Tus gustos', `
+N|Dis-moi, {n}, qu'est-ce que tu aimes faire le soir ?|Dime, {n}, ¿qué te gusta hacer por la noche?
+U|J'aime regarder des séries et lire.|J'aime le mardi rouge.|Je suis à la gare.|Me gusta ver series y leer.
+N|Tu regardes des séries en français ?|¿Ves series en francés?
+U|Pas encore, mais je vais essayer !|Oui, je suis une série.|Non, je suis grand.|¡Todavía no, pero lo voy a intentar!
+N|Bonne idée ! Avec les sous-titres en français, c'est parfait pour apprendre.|¡Buena idea! Con subtítulos en francés es perfecto para aprender.
+U|Merci pour le conseil, Pépin !|Je n'ai pas de sous-marin.|Il pleut des chats.|¡Gracias por el consejo, Pépin!
+N|De rien ! Et n'oublie pas : un peu chaque jour, c'est le secret.|¡De nada! Y no lo olvides: un poco cada día es el secreto.
+`],
+  ['Planes para hoy', `
+N|Salut {n} ! Qu'est-ce que tu vas faire aujourd'hui ?|¡Hola {n}! ¿Qué vas a hacer hoy?
+U|Je vais travailler, puis je vais faire du sport.|J'ai fait demain.|Je vais être un pingouin.|Voy a trabajar y luego haré deporte.
+N|Courageux ! Et ce soir, tu vas faire ta leçon de français ?|¡Qué valiente! ¿Y esta noche harás tu lección de francés?
+U|Bien sûr, je ne veux pas perdre ma série !|Non, je déteste les pingouins.|Oui, à la plage du métro.|¡Claro, no quiero perder mi racha!
+N|C'est ça l'esprit ! Je suis fier de toi.|¡Ese es el espíritu! Estoy orgulloso de ti.
+U|Merci, tu es le meilleur prof !|Je suis fier de la table.|Au revoir, monsieur le poisson.|¡Gracias, eres el mejor profe!
+N|Oh, tu me fais rougir ! À ce soir !|¡Oh, me haces sonrojar! ¡Hasta esta noche!
+`],
+  ['Un sueño', `
+N|{n}, si tu pouvais vivre dans une ville française, tu choisirais laquelle ?|{n}, si pudieras vivir en una ciudad francesa, ¿cuál elegirías?
+U|Je choisirais Paris, pour les musées.|Je choisirais un croissant.|Je choisis hier.|Elegiría París, por los museos.
+N|Excellent choix ! Moi, je préférerais Brest, il fait plus frais.|¡Excelente elección! Yo preferiría Brest, hace más fresco.
+U|Tu as raison, Paris est trop chaud pour un pingouin.|Brest est un fromage.|Je préférerais être mardi.|Tienes razón, París es demasiado caluroso para un pingüino.
+N|Et qu'est-ce que tu ferais là-bas ?|¿Y qué harías allí?
+U|Je me promènerais au bord de la Seine et je parlerais français tous les jours.|Je mangerais la tour Eiffel.|Je dormirais dans le métro avec les poissons.|Pasearía por la orilla del Sena y hablaría francés todos los días.
+N|Quel beau rêve ! Avec ta motivation, tu y arriveras.|¡Qué sueño tan bonito! Con tu motivación, lo conseguirás.
+`]
+];
+function startPChat(i) {
+  const [t, txt] = PCHATS[i], n = nm() || 'mon ami';
+  const lines = txt.replace(/\{n\}/g, n).replace(/\{e\}/g, S.gen === 'f' ? 'e' : '').trim().split('\n').map(x => x.split('|'));
+  const c = { id: 'p' + i, lv: 'A1', t, who: 'Pépin', turns: lines.map(a => a[0] === 'N' ? { n: a[1], es: a[2] } : { ok: a[1], bad: [a[2], a[3]], es: a[4] }) };
+  begin('pchat', [{ k: 'conv', c, noretry: true }], { pi: i, noHints: true });
+}
+function renderPChats() {
+  app.innerHTML = `${subhead('Charla con Pépin', 'Pépin quiere saber de ti. Conversaciones fáciles y personales: te llama por tu nombre y te pregunta por tu vida.')}
+  <main class="content" style="padding-top:0"><div class="coachrow tapme">${coq(80, 'love')}<div class="say2">${esc(nm() ? nm() + ', me' : 'Me')} encanta charlar contigo. ¡Elige un tema!</div></div>
+  ${PCHATS.map((p, i) => { const d = (S.pchat || {})[i]; return `<button class="les ${d ? 'done' : ''}" data-pc="${i}"><span class="n">${d ? I.check : i + 1}</span><span class="t">${esc(p[0])}<small>${d ? 'Hecha · repítela cuando quieras' : 'Nueva'}</small></span></button>`; }).join('')}</main>${nav()}`;
+  bindBack();
+  app.querySelectorAll('[data-pc]').forEach(b => b.onclick = () => startPChat(+b.dataset.pc));
+}
+
+/* ================= diario en francés ================= */
+const PROMPTS = [
+  ['Qu\'est-ce que tu as mangé aujourd\'hui ?', '¿Qué has comido hoy?', ['J\'ai mangé…', 'J\'ai bu…', 'C\'était…'], ['mangé', 'bu', 'délicieux', 'pain', 'café']],
+  ['Décris ta journée en trois phrases.', 'Describe tu día en tres frases.', ['Ce matin, je…', 'Ensuite, je…', 'Ce soir, je vais…'], ['matin', 'ensuite', 'soir', 'travaillé', 'suis allé']],
+  ['Qui est la personne la plus importante pour toi ?', '¿Quién es la persona más importante para ti?', ['C\'est…', 'Il / Elle est…', 'J\'aime… parce que…'], ['parce que', 'gentil', 'drôle', 'toujours', 'aime']],
+  ['Quel temps fait-il chez toi ?', '¿Qué tiempo hace donde estás?', ['Aujourd\'hui, il fait…', 'Il y a…', 'J\'aime quand…'], ['il fait', 'soleil', 'pluie', 'froid', 'chaud']],
+  ['Quels sont tes projets pour le week-end ?', '¿Qué planes tienes para el fin de semana?', ['Samedi, je vais…', 'Dimanche, je voudrais…', 'Avec…'], ['je vais', 'samedi', 'dimanche', 'voudrais', 'amis']],
+  ['Si tu gagnais au loto, qu\'est-ce que tu ferais ?', 'Si ganaras la lotería, ¿qué harías?', ['Si je gagnais au loto, je…', 'J\'achèterais…', 'Je voyagerais…'], ['achèterais', 'voyagerais', 'ferais', 'maison', 'si je']],
+  ['Raconte un bon souvenir d\'enfance.', 'Cuenta un buen recuerdo de tu infancia.', ['Quand j\'étais petit(e)…', 'Je me souviens de…', 'C\'était…'], ['étais', 'souviens', 'c\'était', 'avait', 'jouais']],
+  ['Pourquoi est-ce que tu apprends le français ?', '¿Por qué aprendes francés?', ['J\'apprends le français parce que…', 'Un jour, je voudrais…', 'J\'aime…'], ['parce que', 'voudrais', 'voyager', 'parler', 'aime']],
+  ['Quel est ton plat préféré ? Comment on le prépare ?', '¿Cuál es tu plato favorito? ¿Cómo se prepara?', ['Mon plat préféré, c\'est…', 'D\'abord, on…', 'Puis…'], ['préféré', 'd\'abord', 'puis', 'faut', 'cuire']],
+  ['Qu\'est-ce qui te rend heureux ou heureuse ?', '¿Qué te hace feliz?', ['Je suis heureux / heureuse quand…', 'J\'adore…', 'Ce qui me rend heureux, c\'est…'], ['quand', 'adore', 'heureux', 'heureuse', 'rend']]
+];
+const COMMON = [
+  [/\bje ai\b/i, 'Se dice «j\'ai», no «je ai» (la e se elide delante de vocal).'],
+  [/\bje aime\b/i, 'Se dice «j\'aime».'],
+  [/\bje suis (\d+|vingt|trente|quarante|dix)[^.]*\bans\b/i, 'La edad va con avoir: «j\'ai … ans».'],
+  [/\bbeaucoup (du|de la|des)\b/i, 'Tras «beaucoup» va solo «de»: «beaucoup de…».'],
+  [/\bsi j'aurais\b|\bsi je serais\b/i, 'Tras «si» no va condicional: «si j\'avais…», «si j\'étais…».'],
+  [/\bje vais à le\b|\bà le\b/i, '«à + le» se contrae en «au».'],
+  [/\bde le\b/i, '«de + le» se contrae en «du».'],
+  [/\bil y a (\w+ )?ans que\b/i, 'Bien, aunque «ça fait … ans que» o «depuis» también suenan muy natural.'],
+  [/\bmuy\b|\bpero\b|\by\b(?! a)/i, 'Se te ha escapado alguna palabra en castellano. ¡Intenta decirla en francés!'],
+  [/\bje suis allé (à|au) [^.]*hier\b/i, '¡Bien usado el passé composé!'],
+  [/\bc'est très\b/i, 'Buen uso de «c\'est très…». Prueba también «c\'est vraiment…».']
+];
+function renderDiary() {
+  const t = today(), P = PROMPTS[Math.floor(seeded(t * 5 + 1)() * PROMPTS.length)], entries = S.diary || {}, mine = entries[t];
+  const old = Object.keys(entries).map(Number).sort((a, b) => b - a).filter(d => d !== t).slice(0, 15);
+  app.innerHTML = `${subhead('Mi diario en francés', 'Cada día, una pregunta. Escribe 2 o 3 frases sobre tu vida: es la forma más personal de aprender.')}
+  <main class="content" style="padding-top:0">
+    <div class="coachrow tapme">${pal('mimi', 74, 'talk')}<div class="say2"><b>${esc(P[0])}</b><br><span class="mute small">${esc(P[1])}</span> <button class="chip" data-say="${esc(P[0])}" style="height:30px;vertical-align:middle">${I.spk.replace('width="22" height="22"', 'width="16" height="16"')}</button></div></div>
+    <div class="panel"><div class="small mute" style="margin-bottom:6px">Para empezar puedes usar:</div><div class="chips">${P[2].map(x => `<button class="chip starter">${esc(x)}</button>`).join('')}</div>
+      <div class="small mute" style="margin:10px 0 6px">Palabras útiles:</div><div class="chips">${P[3].map(x => `<span class="wchip">${esc(x)}</span>`).join('')}</div>
+      ${typingUI('Écris ici en français…').replace('rows="2"', 'rows="5"')}
+      <button class="btn" id="r-c" ${mine ? '' : 'disabled'} style="margin-top:10px">${mine ? 'Guardar cambios' : 'Guardar mi entrada de hoy'}</button><div id="dfb"></div></div>
+    ${old.length ? `<h3 class="shoph">Entradas anteriores</h3>${old.map(d => `<div class="panel dent"><div class="small mute">${new Date(d * 864e5).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })} · ${esc(entries[d].p || '')}</div><p style="margin:6px 0 0;white-space:pre-wrap">${esc(entries[d].t)}</p></div>`).join('')}` : ''}
+  </main>${nav()}`;
+  bindBack();
+  const ty = document.getElementById('ty');
+  if (mine) ty.value = mine.t;
+  app.querySelectorAll('.starter').forEach(b => b.onclick = () => { ty.value = (ty.value ? ty.value.trimEnd() + ' ' : '') + b.textContent.replace(/…$/, ' '); ty.focus(); ty.oninput(); });
+  bindTyping(v => {
+    const txt = v.trim(), words = txt.split(/\s+/).filter(Boolean).length;
+    const first = !mine;
+    S.diary = S.diary || {}; S.diary[t] = { t: txt, p: P[0] };
+    const used = P[3].filter(w => deacc(txt.toLowerCase()).includes(deacc(w.toLowerCase())));
+    const tips = COMMON.filter(([re]) => re.test(txt)).map(x => x[1]);
+    if (first && words >= 5) { addXP(10 + Math.min(20, words)); addCro(10, true); quest('type'); S.diaryN = (S.diaryN || 0) + 1; }
+    save(); checkAndShow();
+    const good = words >= 12 ? '¡Qué texto tan completo!' : words >= 5 ? '¡Muy bien!' : 'Intenta escribir un poco más la próxima vez.';
+    document.getElementById('dfb').innerHTML = `<div class="helper" style="margin-top:14px">${pal('mimi', 56, 'happy')}<div class="hb"><b>Mimi</b> ${good} Has escrito <b>${words} palabras</b>${used.length ? ` y has usado ${used.map(w => '«' + esc(w) + '»').join(', ')}` : ''}.${tips.length ? '<ul style="margin:6px 0 0;padding-left:18px">' + tips.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>' : ''}${first && words >= 5 ? `<br><b>+${10 + Math.min(20, words)} XP · +10 croissants</b>` : ''}</div></div>
+      <button class="btn ghost" style="margin-top:10px" id="d-read">Escuchar mi texto</button>`;
+    document.getElementById('d-read').onclick = () => say(txt);
+    if (first && words >= 5) { fanfare(); confetti(40); }
+    ty.disabled = false;
+  });
+  ty.onkeydown = null;
+  if (mine) document.getElementById('r-c').disabled = false;
+}
+
+/* ================= lluvia de palabras ================= */
+function startRain() {
+  let pool = learned().map(k => WORDS[k]).filter(w => w.fr.length <= 18);
+  if (pool.length < 10) pool = LS.slice(0, 3).flatMap(l => l.v).filter(w => w.fr.length <= 18);
+  const G = { score: 0, lives: 3, drops: [], speed: 0.06, target: null, last: 0, raf: 0, over: false };
+  app.innerHTML = `<div class="run rain"><div class="rtop">${backBtn}<div style="flex:1;font-weight:800">Lluvia de palabras</div><span id="rl" class="rlives"></span><div class="tscore" id="rs">0</div></div>
+    <div class="rtarget"><span class="small mute">Toca la palabra francesa que significa:</span><b id="rt"></b></div>
+    <div class="rfield" id="rf"><div class="rcoco">${pal('coco', 64, 'lift')}</div></div></div>`;
+  const field = document.getElementById('rf');
+  const H = () => field.clientHeight;
+  const setTarget = () => { const live = G.drops.filter(d => !d.dead); const pick1 = live.length ? rnd(live).w : rnd(pool); G.target = pick1; document.getElementById('rt').textContent = pick1.es; };
+  const lives = () => document.getElementById('rl').innerHTML = '♥'.repeat(G.lives) + '<span style="opacity:.25">' + '♥'.repeat(3 - G.lives) + '</span>';
+  lives();
+  const spawn = () => {
+    const needTarget = G.target && !G.drops.some(d => !d.dead && d.w === G.target);
+    const w = needTarget ? G.target : rnd(pool);
+    const el = document.createElement('button');
+    el.className = 'drop'; el.textContent = w.fr;
+    const lanes = [8, 38, 66];
+    const used = G.drops.filter(d => !d.dead && d.y < 90).map(d => d.lane);
+    const lane = lanes.findIndex((_, i) => !used.includes(i)); const L2 = lane < 0 ? Math.random() * 3 | 0 : lane;
+    el.style.left = lanes[L2] + '%';
+    const d = { w, el, y: -50, lane: L2, dead: false };
+    el.onclick = () => {
+      if (d.dead || G.over) return;
+      if (w === G.target || w.es === G.target.es) {
+        d.dead = true; el.classList.add('pop'); G.score++; G.speed = Math.min(0.14, G.speed + 0.004);
+        document.getElementById('rs').textContent = G.score; say(w.fr); beep(true);
+        if (G.score % 5 === 0) { comboSnd(G.score); peek(CHEERS_OK); }
+        setTimeout(() => el.remove(), 300); setTarget();
+      } else { el.classList.add('shake'); beep(false); G.lives--; lives(); markMist(G.target.fr, false); if (G.lives <= 0) end(); }
+    };
+    field.appendChild(el); G.drops.push(d);
+    if (!G.target) setTarget();
+  };
+  const loop = ts => {
+    if (G.over || !document.getElementById('rf')) return;
+    const dt = Math.min(50, ts - (G.last || ts)); G.last = ts;
+    if (!G.drops.some(d => !d.dead && d.y < 70) && G.drops.filter(d => !d.dead).length < 4) spawn();
+    G.drops.forEach(d => {
+      if (d.dead) return;
+      d.y += G.speed * dt; d.el.style.transform = `translateY(${d.y}px)`;
+      if (d.y > H() - 40) {
+        d.dead = true; d.el.remove();
+        if (d.w === G.target) { G.lives--; lives(); beep(false); markMist(d.w.fr, false); if (G.lives <= 0) return end(); setTarget(); }
+      }
+    });
+    G.drops = G.drops.filter(d => !d.dead || d.el.isConnected);
+    G.raf = requestAnimationFrame(loop);
+  };
+  const end = () => {
+    if (G.over) return; G.over = true; cancelAnimationFrame(G.raf);
+    const rec = G.score > (S.rain || 0); if (rec) S.rain = G.score;
+    gameDone(G.score + 3);
+    app.innerHTML = `<div class="run"><div class="res">${pal('coco', 120, rec ? 'happy' : 'lift')}<h2>${rec ? '¡Nuevo récord!' : '¡Fin de la lluvia!'}</h2><div class="big" style="font-size:72px">${G.score}</div><p class="mute">palabras atrapadas · récord ${S.rain || 0}</p></div>
+      <div class="rfoot"><button class="btn" id="g-a">Otra vez</button><button class="btn ghost" id="g-o" style="margin-top:10px">Salir</button></div></div>`;
+    if (rec) { fanfare(); confetti(); }
+    document.getElementById('g-a').onclick = startRain; document.getElementById('g-o').onclick = () => go('review');
+  };
+  document.getElementById('g-x').onclick = () => { G.over = true; cancelAnimationFrame(G.raf); go('review'); };
+  G.raf = requestAnimationFrame(loop);
+}
+
+/* ================= frases revueltas por parejas: «Une las mitades» ================= */
+function startHalves() {
+  const ss = sentPool().filter(s => tokens(s.fr).length >= 4 && tokens(s.fr).length <= 10);
+  const set = pick(ss, 5).map(s => { const tk = s.fr.split(' '), cut = Math.ceil(tk.length / 2); return { s, a: tk.slice(0, cut).join(' '), b: tk.slice(cut).join(' ') }; });
+  const L = shuffle(set), Rr = shuffle(set);
+  let sel = null, done = 0, errs = 0;
+  app.innerHTML = `<div class="run"><div class="rtop">${backBtn}<div style="flex:1;font-weight:800">Une las mitades</div></div>
+    <div class="rbody"><div class="coachrow tapme">${pal('gaston', 60, 'talk')}<div class="say2">¡Se me han roto las frases! Une cada principio con su final.</div></div>
+    <div class="halves"><div>${L.map((x, i) => `<button class="hf a" data-h="${set.indexOf(x)}">${esc(x.a)}…</button>`).join('')}</div><div>${Rr.map(x => `<button class="hf b" data-h="${set.indexOf(x)}">…${esc(x.b)}</button>`).join('')}</div></div></div>
+    <div class="rfoot" id="hfoot"></div></div>`;
+  document.getElementById('g-x').onclick = () => go('review');
+  app.querySelectorAll('.hf').forEach(b => b.onclick = () => {
+    if (b.classList.contains('ok')) return;
+    if (!sel || sel.classList.contains(b.classList.contains('a') ? 'a' : 'b')) { if (sel) sel.classList.remove('sel'); sel = b; b.classList.add('sel'); return; }
+    const a = sel; sel = null; a.classList.remove('sel');
+    const ia = +(a.classList.contains('a') ? a : b).dataset.h, ib = +(a.classList.contains('a') ? b : a).dataset.h;
+    if (ia === ib || set[ia].b === set[ib].b || set[ia].a === set[ib].a) {
+      a.classList.add('ok'); b.classList.add('ok'); done++; say(set[ia].a + ' ' + set[ib].b); tone([600 + done * 90], 'sine', 0.05, 0.12);
+      if (done === set.length) {
+        const xp = errs === 0 ? 12 : 7; gameDone(xp); fanfare(); confetti(40);
+        document.getElementById('hfoot').innerHTML = `<p style="text-align:center;margin:0 0 10px"><b>${errs === 0 ? '¡Perfecto! +12 XP' : '¡Hecho! +7 XP'}</b></p><button class="btn green" id="g-a">Otra ronda</button>`;
+        document.getElementById('g-a').onclick = startHalves;
+      }
+    } else { errs++; beep(false); a.classList.add('bad'); b.classList.add('bad'); setTimeout(() => { a.classList.remove('bad'); b.classList.remove('bad'); }, 600); }
+  });
+}
+
+/* ================= carta de Pépin ================= */
+function letterHTML() {
+  const t = today(); let xp = 0, act = 0;
+  for (let i = 0; i < 7; i++) { const x = S.days[t - i] || 0; xp += x; if (x) act++; }
+  const n = nm() || (S.gen === 'f' ? 'chère amie' : 'cher ami');
+  const words = learned().length, st = streakNow();
+  const fr = [
+    `${S.gen === 'f' ? 'Chère' : 'Cher'} ${n},`,
+    act >= 5 ? `Quelle semaine ! Tu as appris le français ${act} jours sur 7 et tu as gagné ${xp} XP. Je suis très fier de toi.` : act ? `Cette semaine, tu as étudié ${act} jour${act > 1 ? 's' : ''} et tu as gagné ${xp} XP. C'est un bon début !` : `Tu m'as manqué cette semaine… Mais ce n'est pas grave : on recommence aujourd'hui, d'accord ?`,
+    words ? `Tu connais déjà ${words} mots. Il y a quelques mois, tu n'en connaissais presque aucun !` : `Bientôt, tu connaîtras tes premiers mots. J'ai hâte !`,
+    st >= 3 ? `Ta série de ${st} jours est magnifique. Continue comme ça !` : `Mon conseil : un petit peu chaque jour, même cinq minutes.`,
+    `Mimi, Gaston et Coco t'embrassent. À très vite,`, `Pépin`
+  ];
+  const es = [
+    `Querid${S.gen === 'f' ? 'a' : 'o'} ${nm() || (S.gen === 'f' ? 'amiga' : 'amigo')}:`,
+    act >= 5 ? `¡Qué semana! Has estudiado francés ${act} de 7 días y has ganado ${xp} XP. Estoy muy orgulloso de ti.` : act ? `Esta semana has estudiado ${act} día${act > 1 ? 's' : ''} y has ganado ${xp} XP. ¡Es un buen comienzo!` : 'Te he echado de menos esta semana… Pero no pasa nada: empezamos de nuevo hoy, ¿vale?',
+    words ? `Ya conoces ${words} palabras. ¡Hace unos meses casi no sabías ninguna!` : 'Pronto conocerás tus primeras palabras. ¡Qué ganas!',
+    st >= 3 ? `Tu racha de ${st} días es magnífica. ¡Sigue así!` : 'Mi consejo: un poquito cada día, aunque sean cinco minutos.',
+    'Mimi, Gaston y Coco te mandan un abrazo. Hasta muy pronto,', 'Pépin'
+  ];
+  return { fr, es };
+}
+function showLetter() {
+  const L = letterHTML();
+  S.letterSeen = today(); save();
+  modal(`<div class="letter"><div class="stamp">${coq(54, 'love')}</div>${L.fr.map((x, i) => `<p class="${i === 0 ? 'lh' : i === L.fr.length - 1 ? 'sig' : ''}">${esc(x)}<span class="les2">${esc(L.es[i])}</span></p>`).join('')}</div>
+    <div class="btns" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><button class="btn ghost" id="l-tr">Ver traducción</button><button class="btn ghost" id="l-say">Escuchar</button></div><button class="btn" data-close style="margin-top:10px">Merci, Pépin !</button>`);
+  document.getElementById('l-tr').onclick = () => document.querySelector('.letter').classList.toggle('tr');
+  document.getElementById('l-say').onclick = () => sayAll(L.fr);
+}
+const letterNew = () => (S.letterSeen || 0) <= today() - 7 && Object.keys(S.done).length > 0;
 
 /* ================= arranque ================= */
 function applyLook() {

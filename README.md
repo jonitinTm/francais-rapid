@@ -10,6 +10,9 @@ Funciona sin conexión una vez instalada en el iPhone (Safari → Compartir → 
 - Conversaciones: 17 situaciones reales en formato chat, en las que eliges qué responder.
 - Minijuegos: ahorcado, ¿le o la?, números al oído y verdadero o falso.
 - Reto del día, tarjetas que se giran, dictado, práctica oral con reconocimiento de voz y palabras favoritas.
+- Compañeros que ayudan: bombilla de pistas (Gaston quita respuestas falsas, Mimi y Coco dan letras), y aparecen para animarte cuando fallas o vas en racha.
+- Cercanía: «¿Cómo estás hoy?», charlas personales con Pépin que te llaman por tu nombre, diario en francés con correcciones y carta semanal de Pépin.
+- Más juegos: lluvia de palabras y une las mitades.
 - Personajes animados: Pépin (baila, saluda, piensa, duerme…), Mimi la gata, Gaston el caracol y Coco el gallo.
 - Repaso diario con repetición espaciada, «Tengo 3 minutos», palabra del día, cuaderno de errores, contrarreloj y examen por nivel.
 - Misiones diarias, croissants, tienda para vestir a Pépin, combos, niveles, logros, cofre diario y protector de racha.
